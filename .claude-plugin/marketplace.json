@@ -1,0 +1,8 @@
+{
+  "name": "social-media-studio",
+  "owner": { "name": "Ritish" },
+  "metadata": { "description": "A team of agents that runs your social media channel" },
+  "plugins": [
+    { "name": "social-media-studio", "source": "./plugins/social-media-studio", "description": "Tell Claude your topic, language and tone. Agents study what is trending, write, make, check, post and improve your reels." }
+  ]
+}
