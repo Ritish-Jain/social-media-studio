@@ -29,7 +29,7 @@ One main character plus 4 to 6 friends, each with one clear trait (always hungry
 | Joined video, 8 to 12 min | 5 to 10 stories in a row, best first, for watch hours |
 | Bedtime | slow, dark blue, one warm light, no surprises |
 
-Write new words and tunes, even for a well-known rhyme topic. A 25 second rhyme is 12 to 14 short lines, two to a picture. Without a singing voice, put each line on screen large (`caption_size` 1.3) over your own music, in time with it, and say that it has no singing yet.
+Write new words and tunes, even for a well-known rhyme topic. A 25 second rhyme is 12 to 14 short lines, two to a picture. Without a singing voice, let the built-in voice say the rhyme in time with your own music, one line on each phrase of the tune, with the words on screen large (`caption_size` 1.3), and say that it is spoken, not sung.
 
 ## Picture and sound
 New shot every 2 to 4 seconds, bedtime slower. Colour strong but not neon. Simple hard cuts. Voices playful and clear, music soft. No loud shocks, flashing, violence, scary faces, brands, unhealthy food as a prize, or actions dangerous to copy (climbing, plugs, water alone, strangers).

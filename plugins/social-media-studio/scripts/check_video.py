@@ -68,6 +68,8 @@ def main():
     for x in bad: print("  [fix]", x)
     for x in ok: print("  [ok] ", x)
     print("  cuts at:", " ".join(f"{c:.1f}" for c in cuts) or "none"); print("  contact sheet:", sheet)
+    said = str(info["format"].get("tags", {}).get("comment", ""))
+    print("  [ok]  somebody speaks" + said[10:] if said.startswith("voice: yes") else f"  [look] NOBODY SPEAKS in this video{said[9:]}. The words on screen must be spoken whenever a voice can be made." if said.startswith("voice: no") else "  [look] cannot tell whether somebody speaks: listen")
     if shots: print("  first and last picture of every shot, in pairs:", shots)
     print("  Not checked here: text at the edges, spelling, accent, facts, and whether the pictures look right. A cut between two similar pictures can be missed.")
     sys.exit(1 if bad else 0)

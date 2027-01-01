@@ -25,7 +25,9 @@ Look at every picture before using it.
 ## 3. Voice and music
 One natural voice, native to the language. Record all lines in one take with long pauses, cut them, and name them in order. Music without words, quiet under the voice. Use sound effects for events: a door, a bell, thunder.
 
-`scripts/media.py voice` always tries the best voice first and falls back to the free built-in one (Hindi and English). Write Hindi lines in Devanagari with numbers as words, even when the captions are Hinglish. Punjabi without a Gemini key: make the version without a voice, put the words in `texts` in the plan, with music and sound effects, and say so.
+`scripts/media.py voice` always tries the best voice first and falls back to the free built-in one (Hindi and English). Write Hindi lines in Devanagari with numbers as words, even when the captions are Hinglish. **Every video speaks.** All words on screen are also spoken, the title too. `make_reel.py` stops if the plan has no voice; `silent` with a reason is only for the case that no voice can be made at all.
+
+Make the voice **first**: `media.py` prints the length of every line, then cut or draw each shot to its line. If the pictures exist already, give each line `fit` seconds, and `at` in the plan. Music and effects sink by themselves while somebody speaks; `make_reel.py` prints how far the voice stands above them and warns where it is hard to understand. Punjabi without a Gemini key has a Hindi speaker's accent: tell the owner once.
 
 Most people listen on a phone, which plays no bass. Give every drum, hit and chord a part between 300 and 3000 Hz; `check_video.py` finds moments that are silent on a phone.
 

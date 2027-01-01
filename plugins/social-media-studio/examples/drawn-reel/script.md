@@ -1,6 +1,8 @@
 # c001 - Money plant ke patte peele kyun hote hain?
 
-Made 2027-01-01. Silent version: captions carry the story (no voice tool). Look: bright flat 2D cartoon, thick dark-green outline, cream wall, terracotta pot, plant with a face ("Manu", a money plant whose head is his biggest leaf).
+Made 2027-01-01. Manu speaks every line himself, with the built-in voice. Captions are Hinglish, the spoken lines in `voice.json` are Devanagari so the voice reads them right.
+
+Build it again: copy this folder, `pip install skia-python numpy`, set `FONTS`, then `python3 draw.py render 0` to `render 8`, `python3 sound.py`, `python3 <plugin>/scripts/media.py voice . voice.json`, `python3 <plugin>/scripts/make_reel.py plan.json`. Look: bright flat 2D cartoon, thick dark-green outline, cream wall, terracotta pot, plant with a face ("Manu", a money plant whose head is his biggest leaf).
 
 ## Frame one
 Seen: Manu up to his chin in water in a cut-open pot, a steel mug still pouring. On screen: "Bas! Main doob raha hoon!" No spoken line.

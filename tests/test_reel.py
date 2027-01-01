@@ -14,7 +14,14 @@ with tempfile.TemporaryDirectory() as t:
     r = py(S / "make_reel.py", t / "p.json"); assert r.returncode == 0, r.stderr
     assert not list(t.glob("*.part"))
     r = py(S / "check_video.py", t / "r.mp4"); assert "picture from the first frame" in r.stdout and "cuts at: 2.5" in r.stdout, r.stdout
+    assert "somebody speaks, 2 lines" in r.stdout, r.stdout
     assert "aim for -14" in r.stdout and "[fix] loudness" not in r.stdout, r.stdout
+    mute = {**plan, "out": "q.mp4", "duration": 3, "voice": [], "shots": [{"src": "a.png"}, {"src": "b.png", "start": 1.5}]}
+    (t / "q.json").write_text(json.dumps(mute), encoding="utf-8")
+    r = py(S / "make_reel.py", t / "q.json"); assert r.returncode and "NO VOICE" in r.stderr              # a silent video needs a reason
+    (t / "q.json").write_text(json.dumps({**mute, "silent": "test"}), encoding="utf-8")
+    r = py(S / "make_reel.py", t / "q.json"); assert r.returncode == 0, r.stderr
+    assert "NOBODY SPEAKS" in py(S / "check_video.py", t / "q.mp4").stdout
     plan["shots"][0]["src"] = "gone.png"; (t / "p.json").write_text(json.dumps(plan), encoding="utf-8")
     r = py(S / "make_reel.py", t / "p.json"); assert r.returncode and "gone.png" in r.stderr
 print("reel: all checks pass")

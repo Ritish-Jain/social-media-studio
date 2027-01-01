@@ -8,13 +8,13 @@ Look first at what is connected and installed. Choose the simplest free route th
 | Ideas, scripts, captions | Claude | |
 | Pictures | `scripts/media.py picture` with the owner's Gemini key, about 0.034 USD each, 6 to 9 a reel; or a connected picture tool | A picture tool in the owner's browser, then scenes drawn in code |
 | Moving shots | The video tool in the owner's plan (Google Flow or Veo, Runway, Kling) | Slow zoom on pictures; make_reel.py does this |
-| Voice | `scripts/media.py voice` with the same key: free tier, natural Hindi, Punjabi, English and more | The same command without a key: the built-in voice, free, Hindi and English, understandable but less natural. Punjabi: no voice, with captions |
+| Voice | `scripts/media.py voice` with the same key: free tier, natural Hindi, Punjabi, English and more | The same command without a key: the built-in voice, free, Hindi, English and Punjabi; less natural, Punjabi with a Hindi accent |
 | Music | Gemini music, the platform's own library | ACE-Step (open source) |
 | Joining, captions, sound | `scripts/make_reel.py` | any editor |
 | Checking | `scripts/check_video.py` and looking at the contact sheet | |
 | Posting and numbers | Instagram and Facebook: the Buffer connector from Claude's own directory (free: 3 channels, 10 waiting posts each, takes a video file up to 100 MB). YouTube by itself: Metricool, paid plan, needs a public link to the video | The owner's own browser with Meta Business Suite and YouTube Studio (read the automation part of platform-facts.md first), or the owner's phone |
 
-If no browser, picture tool or voice tool can be reached, still make everything that needs none: ideas, scripts, a drawn video with captions, and captions ready to paste. A video without a voice is a real product.
+If no browser, picture tool or voice tool can be reached, still make everything that needs none: ideas, scripts, a drawn video with the built-in voice, and captions ready to paste.
 
 ## Getting good results
 - **Characters:** make one sheet per character first (front, side, back, close-up). Put one fixed line of looks and one fixed style line in every prompt. Use the sheet as reference in every shot.

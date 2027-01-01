@@ -7,12 +7,12 @@
 It studies what is trending on your topic, writes, makes the video, checks it, posts it on Instagram, Facebook and YouTube, reads the numbers, and makes the next one better.
 
 <table><tr>
-<td align="center"><img src="docs/demo-moon.gif" alt="A cartoon Moon with a crown boasts that he is the biggest of 2027, then laughs at a small dot that says: I am not a star. Hindi captions" width="165"><br><sub>Space facts, Hindi<br><a href="docs/demo-moon.mp4">watch with sound</a></sub></td>
-<td align="center"><img src="docs/demo.gif" alt="A cartoon money plant shouting that it is drowning because it gets too much water, with Hinglish captions" width="165"><br><sub>Home gardening, Hinglish<br><a href="docs/demo.mp4">watch with sound</a></sub></td>
-<td align="center"><img src="docs/demo-sparrow.gif" alt="A cartoon sparrow guards a pile of grain from a hungry blue bird, with a Hindi rhyme as captions" width="165"><br><sub>Kids rhyme, Hindi<br><a href="docs/demo-sparrow.mp4">watch with sound</a></sub></td>
+<td align="center"><img src="docs/demo-moon.gif" alt="A cartoon Moon with a crown boasts that he is the biggest of 2027, then laughs at a small dot that says: I am not a star. Hindi captions" width="165"><br><sub>Space facts, Hindi<br><a href="docs/demo-moon.mp4"><b>▶ hear it speak</b></a></sub></td>
+<td align="center"><img src="docs/demo.gif" alt="A cartoon money plant shouting that it is drowning because it gets too much water, with Hinglish captions" width="165"><br><sub>Home gardening, Hinglish<br><a href="docs/demo.mp4"><b>▶ hear it speak</b></a></sub></td>
+<td align="center"><img src="docs/demo-sparrow.gif" alt="A cartoon sparrow guards a pile of grain from a hungry blue bird, with a Hindi rhyme as captions" width="165"><br><sub>Kids rhyme, Hindi<br><a href="docs/demo-sparrow.mp4"><b>▶ hear it speak</b></a></sub></td>
 </tr></table>
 
-*Each one started from a short description. Claude drew everything in code with this plugin: no picture tool, no editing by hand. They have music and effects but no voice yet.*
+*Each one started from a short description. Claude drew everything in code with this plugin: no picture tool, no editing by hand. **The moving previews here have no sound. Click "hear it speak": every line on the screen is spoken**, with the free built-in voice.*
 
 ![Claude plugin](https://img.shields.io/badge/Claude-plugin-d97757) ![Licence MIT](https://img.shields.io/badge/licence-MIT-22c55e) ![Languages](https://img.shields.io/badge/captions-Hindi_·_Punjabi_·_English-0ea5e9) ![Tests](https://github.com/Ritish-Jain/social-media-studio/actions/workflows/test.yml/badge.svg)
 
@@ -47,6 +47,7 @@ flowchart LR
   G --> B
 ```
 
+- **Every video speaks.** The words on screen are also spoken, and music and effects sink while somebody talks. A video without a voice is refused.
 - **It learns from real hits.** The scout takes videos that got at least 5 times their channel's usual views, compares them with that channel's ordinary videos, and hands over the reason, not a copy.
 - **It checks itself.** The agent that made a video never approves it.
 - **It survives interruptions.** Every video's state is on disk. Stop Claude halfway and it carries on, without posting twice.
@@ -91,8 +92,8 @@ Every channel folder has a `dashboard.html`. Open it and see who is working, whe
 |---|---|---|
 | Posting on Instagram and Facebook | Buffer connector | free plan: 3 channels, 10 waiting posts each |
 | Posting on YouTube by itself | Metricool connector, or your own browser | paid plan, or free |
-| Voice in Hindi and English | built in, runs on your computer | free, no key |
-| More natural voice, and Punjabi | one Gemini API key | free tier |
+| Voice in Hindi, English and Punjabi | built in, runs on your computer; Punjabi has a Hindi accent | free, no key |
+| More natural voice | one Gemini API key | free tier |
 | Painted pictures | the same key | about 0.034 USD a picture; stops at the monthly limit you set |
 | Trend research | vidIQ connector, or web search | free plan with credits, or free |
 
@@ -106,10 +107,10 @@ Prices and plans were read on 1 January 2027.
 
 | Part | State on 1 January 2027 |
 |---|---|
-| Research on YouTube, scripts, videos without a voice, checking, repairs | ran end to end, with a separate agent for each job, started by hand from this plugin's own agent files |
+| Research on YouTube, scripts, videos, checking, repairs | ran end to end, with a separate agent for each job, started by hand from this plugin's own agent files |
 | Setup, carousels and stories, a series plan in Punjabi, a kids rhyme | ran once each |
 | Reading results | ran on made-up numbers |
-| Hindi, Punjabi and English captions, and the built-in voice | automatic tests on every change. A speech recogniser could follow the Hindi voice; **no native speaker has judged it yet** |
+| Captions and the built-in voice in Hindi, Punjabi and English | automatic tests on every change. A speech recogniser could follow the Hindi voice; **no native speaker has judged the accents yet** |
 | Gemini voice and painted pictures | **not yet run with a real key** |
 | Posting through Buffer or Metricool | **not yet run with a real account** |
 | The daily run and the weekly `grow` | ran once from the task text alone, in a test. Not yet started by a real schedule |

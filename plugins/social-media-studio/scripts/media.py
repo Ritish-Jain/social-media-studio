@@ -4,9 +4,11 @@
 Voice (the language is heard from the letters, so write Hindi in Devanagari even when the captions are Hinglish):
   python3 media.py voice  "<channel folder>" jobs.json
   With a Gemini key: natural Hindi, Punjabi, English and more, free tier.
-  Without a key, or when Google cannot be reached: the free built-in voice (Kokoro, Apache licence), Hindi and English only.
+  Without a key, or when Google cannot be reached: the free built-in voice (Kokoro, Apache licence): Hindi, English,
+  and Punjabi in Gurmukhi, which it reads with a Hindi speaker's accent.
   It runs on this computer and sends no text anywhere. The first run downloads about 250 MB into ~/.cache/social-media-studio.
-  "free_voice" picks it: hf_alpha, hf_beta (women), hm_omega, hm_psi (men); English af_heart (woman), am_michael (man).
+  Each line may have "fit": 2.4, the seconds it must fit in: the free voice then speaks a little faster (at most 1.35 times).
+  The length of every line is printed, so the shots can be cut to the voice. "free_voice" picks it: hf_alpha, hf_beta (women), hm_omega, hm_psi (men); English af_heart (woman), am_michael (man).
   jobs.json: {"voice": "Kore", "style": "warm, curious, natural native Hindi", "lines": [{"text": "...", "out": "l1.wav"}]}
 Pictures (paid, no free tier):
   python3 media.py picture "<channel folder>" jobs.json
@@ -18,7 +20,7 @@ The key: GEMINI_API_KEY in the environment, or private/gemini-key.txt in the cha
 Only the owner puts it there. It is never printed.
 Pictures stop at "Monthly limit in USD" in channel.md. The starting limit is 0, so nothing is spent by accident.
 """
-import base64, csv, datetime as D, hashlib, json, os, re, subprocess, sys, time, urllib.error, urllib.request
+import base64, csv, datetime as D, hashlib, json, os, re, subprocess, sys, time, urllib.error, urllib.request, wave
 from pathlib import Path
 
 URL = "https://generativelanguage.googleapis.com/v1beta/interactions"
@@ -40,20 +42,23 @@ from pathlib import Path
 from kokoro_onnx import Kokoro
 k = Kokoro(sys.argv[1], sys.argv[2])
 for x in json.load(sys.stdin):
-    a, rate = k.create(x["text"], voice=x["voice"], speed=x["speed"], lang=x["lang"]); out = Path(x["out"]); out.parent.mkdir(parents=True, exist_ok=True)
+    speak = lambda speed: k.create(x["text"], voice=x["voice"], speed=speed, lang=x["lang"])
+    a, rate = speak(x["speed"]); n = len(a) / rate; fit = x["fit"]
+    speed = x["speed"]
+    while fit and n > fit and speed < 1.35: speed = min(1.35, speed * max(1.03, n / fit)); a, rate = speak(speed); n = len(a) / rate
+    out = Path(x["out"]); out.parent.mkdir(parents=True, exist_ok=True)
     part = out.with_name(out.name + ".part")
     with wave.open(str(part), "wb") as w: w.setnchannels(1); w.setsampwidth(2); w.setframerate(rate); w.writeframes((a.clip(-1, 1) * 32767).astype("<i2").tobytes())
-    part.replace(out); print("made", out.name)
+    part.replace(out); print("made", out.name, f"{n:.2f} s" + (f" at {speed:.2f} times the speed" if speed > x["speed"] else "") + (f"  TOO LONG for {fit} s: shorten the text" if fit and n > fit + .05 else ""))
 """
 
 def free_voice(job, todo, why):
     """The built-in voice: own small Python environment, files checked against a fixed fingerprint."""
     lines = []
     for x, out in todo:
-        if re.search("[\u0a00-\u0a7f]", x["text"]): sys.exit(f"NO FREE PUNJABI VOICE ({why}). Use captions without a voice, or ask the owner for a Gemini key.")
-        hindi = re.search("[\u0900-\u097f]", x["text"]); v = x.get("free_voice") or job.get("free_voice") or ""
+        lang = "pa" if re.search("[\u0a00-\u0a7f]", x["text"]) else "hi" if re.search("[\u0900-\u097f]", x["text"]) else "en-us"; hindi = lang != "en-us"; v = x.get("free_voice") or job.get("free_voice") or ""
         if not v or (v[0] == "h") != bool(hindi): v = "hf_alpha" if hindi else "af_heart"
-        lines.append({"text": x["text"], "out": str(out), "voice": v, "lang": "hi" if hindi else "en-us", "speed": float(x.get("speed") or job.get("speed") or 1)})
+        lines.append({"text": x["text"], "out": str(out), "voice": v, "lang": lang, "fit": float(x.get("fit") or 0), "speed": float(x.get("speed") or job.get("speed") or 1)})
     home = Path(os.environ.get("SMS_CACHE") or Path.home() / ".cache" / "social-media-studio"); env = home / "voice"
     py = env / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
     try:
@@ -70,7 +75,7 @@ def free_voice(job, todo, why):
                 f.with_name(name + ".part").write_bytes(data); f.with_name(name + ".part").replace(f)
         subprocess.run([py, "-c", SPEAK, *(home / n for n in FREE_FILES)], input=json.dumps(lines), text=True, check=True)
     except (subprocess.CalledProcessError, OSError) as e:
-        sys.exit(f"NO VOICE. {why}, and the free voice did not start here ({str(e)[:160]}). Make the video with captions instead.")
+        sys.exit(f"NO VOICE. {why}, and the free voice did not start here ({str(e)[:160]}). Make the video with captions and give this as the reason under silent.")
     print(f"Done: {len(todo)} new voice file(s) with the free built-in voice ({why}). A person should listen once.")
 
 class Unreachable(Exception): pass
@@ -101,6 +106,11 @@ def call(key, body, kind):
             if "Tunnel connection failed: 403" in str(e): raise Unreachable
             if wait is None: sys.exit(f"Gemini cannot be reached: {e}")
         time.sleep(wait)
+
+def seconds(f):
+    try:
+        with wave.open(str(f)) as w: return w.getnframes() / w.getframerate()
+    except (wave.Error, EOFError): return 0.0
 
 def spent(log, month):
     if not log.is_file(): return 0.0
@@ -144,7 +154,7 @@ def main():
             w = csv.writer(f)
             if new: w.writerow(["date", "kind", "file", "usd"])
             w.writerow([today, kind, out.name, PICTURE_USD if kind == "picture" else 0])
-        print("made", out.name)
+        print("made", out.name + (f" {seconds(out):.2f} s" if kind == "voice" else ""))
     print(f"Done: {len(todo)} new {kind} file(s)")
 
 if __name__ == "__main__":

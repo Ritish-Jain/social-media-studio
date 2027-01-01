@@ -11,12 +11,13 @@ plan.json (paths are relative to the plan file):
                                            Another script: give a font file and its name
   "title": "Who rang the bell?",           on screen from the first frame (optional)
   "title_seconds": 2.5,
-  "voice": [ {"file": "l1.wav", "text": "words as spoken", "gap": 0.3}, ... ],
-  "texts": [ {"text": "words on screen", "start": 0, "end": 2.4} ],     for a video without a voice
+  "voice": [ {"file": "l1.wav", "text": "words as spoken", "gap": 0.3}, ... ],      "at": 5.6 instead of a gap starts a line at that second
+  "silent": "why nobody speaks",           only for a video without a voice. Every video speaks its words: get them from media.py voice
+  "texts": [ {"text": "words on screen", "start": 0, "end": 2.4} ],     captions for a silent video
   "voice_start": 0.2,
   "shots": [ {"src": "a.png", "line": 0, "zoom": [1.0, 1.1], "focus": [0.5, 0.4]},
              {"src": "b.mp4", "start": 3.1, "clip_from": 0, "clip_sound_db": -12}, ... ],
-  "music": "m.mp3", "music_below_voice_db": 12, "music_end_rise_db": 6,
+  "music": "m.mp3", "music_below_voice_db": 14, "music_end_rise_db": 6,     music and effects also sink by themselves while somebody speaks
   "sfx": [ {"file": "bell.wav", "at": 1.2, "db": -6} ],
   "keywords": ["bell"], "keyword_colour": "FFD400",
   "caption_words": 3, "caption_size": 1.0, "captions": true,     caption_size 1.3 for small children
@@ -49,8 +50,10 @@ def has_audio(f):
                        capture_output=True, text=True)
     return bool(r.stdout.strip())
 
-def loudness(f):
-    e = run(["ffmpeg", "-hide_banner", "-nostats", "-i", f, "-af", "loudnorm=print_format=json", "-f", "null", "-"])
+SPEECH = "highpass=f=300,highpass=f=300,lowpass=f=4000"          # the part of the sound in which words are understood, and what a phone plays
+
+def loudness(f, only=""):
+    e = run(["ffmpeg", "-hide_banner", "-nostats", "-i", f, "-af", only + "loudnorm=print_format=json", "-f", "null", "-"])
     v = float(json.loads(e[e.rindex("{"):e.rindex("}") + 1])["input_i"])
     return v if v > -70 else None          # None = silent or too short to measure
 
@@ -125,12 +128,17 @@ def main():
     shots, lines = plan.get("shots", []), plan.get("voice", [])
     if not shots:
         sys.exit("The plan has no shots")
+    if not lines and not str(plan.get("silent") or "").strip():
+        sys.exit("NO VOICE in the plan. The words on screen must also be spoken: make the lines with media.py voice and put them under \"voice\". "
+                 "Only if no voice can be made, write the reason under \"silent\".")
     for s in [x["src"] for x in shots] + [x["file"] for x in lines + plan.get("sfx", [])] + [plan[x] for x in ("music", "font_file") if plan.get(x)]:
         if not P(s).is_file():
             sys.exit(f"File not found: {s}")
     t = float(plan.get("voice_start", .2)); timed = []
     for ln in lines:
-        d = seconds(P(ln["file"])); timed.append((ln, t, t + d)); t += d + float(ln.get("gap", .3))
+        d = seconds(P(ln["file"])); t = float(ln.get("at", t))
+        if timed and t < timed[-1][2] - .02: sys.exit(f"Two lines speak at once at {t:.1f} s: {ln.get('text', '')[:40]}")
+        timed.append((ln, t, t + d)); t += d + float(ln.get("gap", .3))
     voice_end = timed[-1][2] if timed else 0
     total = float(plan["duration"]) if plan.get("duration") else voice_end + float(plan.get("tail", 1))
     if not timed and not plan.get("duration"):
@@ -166,12 +174,12 @@ def main():
         (td / "fonts").mkdir()                              # the computer may have no Hindi or Punjabi font
         for f in [*FONTS.glob("*.ttf"), *([P(plan["font_file"])] if plan.get("font_file") else [])]: shutil.copy(f, td / "fonts")
         # sound: every voice line to the same loudness, music under it, music rises after the last word
-        inp, flt, lab = ["-f", "lavfi", "-t", total, "-i", "anullsrc=r=48000:cl=stereo"], ["[0:a]anull[base]"], ["[base]"]; k = 1
+        inp, flt = ["-f", "lavfi", "-t", total, "-i", "anullsrc=r=48000:cl=stereo"], ["[0:a]asplit[base][quiet]"]; lab, said = ["[base]"], ["[quiet]"]; k = 1
         fmt = "aresample=48000,aformat=channel_layouts=stereo"
         for ln, a, b in timed:
             lv = loudness(P(ln["file"])); g = max(-20, min(20, -16 - lv)) if lv is not None else 0
             inp += ["-i", P(ln["file"])]
-            flt.append(f"[{k}:a]{fmt},highpass=f=80,volume={g:.2f}dB,adelay={int(a * 1000)}:all=1[a{k}]"); lab.append(f"[a{k}]"); k += 1
+            flt.append(f"[{k}:a]{fmt},highpass=f=80,volume={g:.2f}dB,adelay={int(a * 1000)}:all=1[a{k}]"); said.append(f"[a{k}]"); k += 1
         for src, a, d, at, g in sounds:
             inp += ["-ss", a, "-t", d, "-i", src]
             flt.append(f"[{k}:a]{fmt},volume={g}dB,adelay={int(at * 1000)}:all=1[a{k}]"); lab.append(f"[a{k}]"); k += 1
@@ -179,14 +187,23 @@ def main():
             inp += ["-i", P(s["file"])]
             flt.append(f"[{k}:a]{fmt},volume={float(s.get('db', -6))}dB,adelay={int(float(s['at']) * 1000)}:all=1[a{k}]"); lab.append(f"[a{k}]"); k += 1
         if plan.get("music"):
-            lv = loudness(P(plan["music"])); below = float(plan.get("music_below_voice_db", 12)) if timed else 0
+            # under a voice, compare only the part in which words are understood: bass does no harm there
+            lv = loudness(P(plan["music"]), SPEECH + "," if timed else ""); below = float(plan.get("music_below_voice_db", 14)) if timed else 0
             g = (-16 - below - lv) if lv is not None else 0
             up = 10 ** (float(plan.get("music_end_rise_db", 6)) / 20) if timed else 1
             inp += ["-stream_loop", -1, "-t", total, "-i", P(plan["music"])]
             flt.append(f"[{k}:a]{fmt},volume={g:.2f}dB,volume='if(lt(t,{voice_end:.2f}),1,min({up:.3f},1+({up:.3f}-1)*(t-{voice_end:.2f})/0.5))':eval=frame,"
                        f"afade=t=in:d=0.15,afade=t=out:st={max(0, total - .4):.2f}:d=0.4[a{k}]"); lab.append(f"[a{k}]")
-        flt.append("".join(lab) + f"amix=inputs={len(lab)}:normalize=0:duration=first[m]")
-        run(["ffmpeg", "-v", "error", "-y", *inp, "-filter_complex", ";".join(flt), "-map", "[m]", "-c:a", "pcm_f32le", td / "m.wav"])
+        flt.append("".join(lab) + f"amix=inputs={len(lab)}:normalize=0:duration=first[bed]")
+        flt.append("".join(said) + f"amix=inputs={len(said)}:normalize=0:duration=first,asplit=3[v1][v2][v3]")
+        flt.append("[bed][v1]sidechaincompress=threshold=0.015:ratio=5:attack=15:release=280,asplit[b1][b2]")          # everything else sinks under the voice
+        flt.append("[b1][v2]amix=inputs=2:normalize=0:duration=first[m]")
+        run(["ffmpeg", "-v", "error", "-y", *inp, "-filter_complex", ";".join(flt), "-map", "[m]", "-c:a", "pcm_f32le", td / "m.wav",
+             "-map", "[v3]", "-c:a", "pcm_f32le", td / "voice.wav", "-map", "[b2]", "-c:a", "pcm_f32le", td / "bed.wav"])
+        def level(f, a, b):
+            e = run(["ffmpeg", "-hide_banner", "-nostats", "-ss", a, "-t", b - a, "-i", td / f, "-af", SPEECH + ",volumedetect", "-f", "null", "-"])
+            return float(re.search(r"mean_volume: (-?[\d.]+)", e)[1])
+        over = [level("voice.wav", a, b) - level("bed.wav", a, b) for _, a, b in timed]
         lv = loudness(td / "m.wav"); g = -14 - lv if lv is not None else 0
         out = P(plan.get("out", "reel.mp4")); out.parent.mkdir(parents=True, exist_ok=True)
         cwd = os.getcwd(); os.chdir(td)                    # keeps the subtitle path simple for ffmpeg
@@ -194,6 +211,7 @@ def main():
             run(["ffmpeg", "-v", "error", "-y", "-i", "v.mp4", "-i", "m.wav", "-vf", "ass=c.ass:fontsdir=fonts", "-af",
                  f"volume={g:.2f}dB,alimiter=limit=0.84:level=false", "-c:v", "libx264", "-preset", "medium", "-crf", 20,
                  "-maxrate", "8M", "-bufsize", "16M", "-pix_fmt", "yuv420p", "-c:a", "aac", "-ar", 48000, "-b:a", "192k",
+                 "-metadata", "comment=" + (f"voice: yes, {len(timed)} lines" if timed else f"voice: no, {plan['silent']}"),
                  "-movflags", "+faststart", "-t", f"{frames[-1] / fps:.3f}", "done.mp4"])
         finally:
             os.chdir(cwd)
@@ -202,6 +220,9 @@ def main():
     print(f"Done: {out}  (cover: {out.with_suffix('.jpg').name}, {total:.1f} s, {len(shots)} shots)")
     for s, a in zip(shots, starts):
         print(f"  {a:6.2f}  {s['src']}")
+    if timed: print(f"Voice: {len(timed)} lines, {min(over):.0f} to {max(over):.0f} dB louder than everything else")
+    for (ln, a, _), x in zip(timed, over):
+        if x < 10: print(f"  Warning: hard to understand at {a:.1f} s ({x:.0f} dB): {ln.get('text', '')[:50]}. Make the effect there quieter.")
 
 if __name__ == "__main__":
     main()

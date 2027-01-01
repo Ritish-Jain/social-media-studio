@@ -23,7 +23,9 @@ with tempfile.TemporaryDirectory() as t:
     t = Path(t).resolve(); v, p = t / "v.json", t / "p.json"
     v.write_text(json.dumps({"voice": "Kore", "style": "warm", "lines": [{"text": "नमस्ते", "out": "a.wav"}, {"text": "ਸਤ ਸ੍ਰੀ ਅਕਾਲ", "out": "b.wav"}]}))
     p.write_text(json.dumps({"pictures": [{"prompt": "a plant", "out": "p.png"}]}))
-    assert "NO FREE PUNJABI" in run("voice", t, v) and "NO KEY" in run("picture", t, p)
+    real = media.free_voice; said = []; media.free_voice = lambda job, todo, why: said.append([x["text"] for x, _ in todo])
+    assert run("voice", t, v) == "ok" and len(said[0]) == 2 and "NO KEY" in run("picture", t, p)      # no key: every line goes to the free voice
+    media.free_voice = real
     (t / "private").mkdir(); (t / "private/gemini-key.txt").write_text("SECRET\n")
     assert run("voice", t, v) == "ok" and (t / "b.wav").read_bytes() == b"DATA" and len(sent) == 2
     assert run("voice", t, v) == "ok" and len(sent) == 2                       # finished files are not made again
@@ -49,9 +51,10 @@ with tempfile.TemporaryDirectory() as t:
 if os.environ.get("REAL_VOICE"):
     import subprocess, wave
     with tempfile.TemporaryDirectory() as t:
-        t = Path(t); (t / "v.json").write_text(json.dumps({"lines": [{"text": "आज रात सबसे बड़ा चाँद निकलेगा।", "out": "h.wav"}, {"text": "Look up tonight.", "out": "e.wav"}]}))
+        t = Path(t); (t / "v.json").write_text(json.dumps({"lines": [{"text": "आज रात सबसे बड़ा चाँद निकलेगा।", "out": "h.wav"}, {"text": "Look up tonight.", "out": "e.wav"},
+                                                  {"text": "ਲਿਫਟ ਸੱਤਵੀਂ ਮੰਜ਼ਿਲ ਤੇ ਰੁਕ ਗਈ।", "out": "p.wav", "fit": 2.2}]}))
         subprocess.run([sys.executable, media.__file__, "voice", t, t / "v.json"], check=True)
-        for f in ("h.wav", "e.wav"):
+        for f in ("h.wav", "e.wav", "p.wav"):
             with wave.open(str(t / f)) as w: assert .6 < w.getnframes() / w.getframerate() < 8 and max(w.readframes(w.getnframes())) > 0
-    print("free voice: speaks Hindi and English")
+    print("free voice: speaks Hindi, English and Punjabi")
 print("media: all checks pass")
