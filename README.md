@@ -7,9 +7,9 @@
 It studies what is trending on your topic, writes, makes the video, checks it, posts it on Instagram, Facebook and YouTube, reads the numbers, and makes the next one better.
 
 <table><tr>
-<td align="center"><img src="docs/demo-moon.gif" alt="A cartoon Moon with a crown boasts that he is the biggest of 2027, then laughs at a small dot that says: I am not a star. Hindi captions" width="230"><br><sub>Space facts, Hindi<br><a href="docs/demo-moon.mp4">watch with sound</a></sub></td>
-<td align="center"><img src="docs/demo.gif" alt="A cartoon money plant shouting that it is drowning because it gets too much water, with Hinglish captions" width="230"><br><sub>Home gardening, Hinglish<br><a href="docs/demo.mp4">watch with sound</a></sub></td>
-<td align="center"><img src="docs/demo-sparrow.gif" alt="A cartoon sparrow guards a pile of grain from a hungry blue bird, with a Hindi rhyme as captions" width="230"><br><sub>Kids rhyme, Hindi<br><a href="docs/demo-sparrow.mp4">watch with sound</a></sub></td>
+<td align="center"><img src="docs/demo-moon.gif" alt="A cartoon Moon with a crown boasts that he is the biggest of 2027, then laughs at a small dot that says: I am not a star. Hindi captions" width="165"><br><sub>Space facts, Hindi<br><a href="docs/demo-moon.mp4">watch with sound</a></sub></td>
+<td align="center"><img src="docs/demo.gif" alt="A cartoon money plant shouting that it is drowning because it gets too much water, with Hinglish captions" width="165"><br><sub>Home gardening, Hinglish<br><a href="docs/demo.mp4">watch with sound</a></sub></td>
+<td align="center"><img src="docs/demo-sparrow.gif" alt="A cartoon sparrow guards a pile of grain from a hungry blue bird, with a Hindi rhyme as captions" width="165"><br><sub>Kids rhyme, Hindi<br><a href="docs/demo-sparrow.mp4">watch with sound</a></sub></td>
 </tr></table>
 
 *Each one started from a short description. Claude drew everything in code with this plugin: no picture tool, no voice tool, no editing by hand.*
