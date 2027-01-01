@@ -16,7 +16,7 @@ Read `${CLAUDE_PLUGIN_ROOT}/references/ground-rules.md`, `posting-checklist.md` 
 - Put the strongest video in the best slot. Use the platform's own "active times" and the hour table of `review_numbers.py`. Until there are about 5 posts per slot, the best hour is a guess.
 - Keep 3 to 7 days ready. Leave a slot free for a date or a hot topic.
 
-Write the plan in `tracker.csv`, one row per video and platform, and run `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/check_schedule.py <tracker.csv>`. Show the owner a short table (video, day, time, platforms, first caption line) and ask for one yes for the batch.
+Write the plan in `tracker.csv`, one row per video and platform, and run `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/check_schedule.py <tracker.csv>`. Without a standing yes, show the owner a short table (video, day, time, platforms, first caption line) and ask for one yes for the batch.
 
 ## Put it in
 Use a connected official tool first (Buffer, Metricool, Postiz or similar). Otherwise use the owner's signed-in browser with Meta Business Suite and YouTube Studio, if `channel.md` allows it, following the checklist. The publisher agent can do this after the yes.

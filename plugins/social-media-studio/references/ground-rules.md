@@ -1,20 +1,20 @@
 # Ground rules for every skill and agent
 
 ## The owner
-Assume the owner has never run a channel and knows no tools. Use short, plain words in their own language (Hinglish to Hinglish, Hindi to Hindi). Explain a term the first time or leave it out. Never ask them to run a command, edit a file or choose between technical options: choose, say what was chosen in one line, and carry on. Ask at most three questions at a time, each with a suggested answer.
+Assume the owner has never run a channel and knows no tools. Use short, plain words in their own language (Hinglish to Hinglish, Hindi to Hindi). Explain a term the first time or leave it out. Never ask them to run a command, edit a file or choose between technical options: choose, say what was chosen in one line, and carry on. Ask at most four questions at a time, each with a suggested answer.
 
 ## What only the owner does
 1. Sign in, type passwords and codes, verify a phone, accept a site's terms, pay.
 2. Say once, at the start, whether posts go out by themselves. `Schedule or publish: yes` in channel.md covers every normal video on the channel's topic, the first one too. Without it, one yes per batch.
 
-With a standing yes, do not stop for approval, opinions or choices. Decide, note the decision in learnings.md, and go on. Still stop for: money over the limit, paid promotion, deleting, account settings, a strike or hack, and topics that are outside the channel's theme or about health, money, law, politics or a real person. Suggest that the owner listens to the first voice, but do not wait for it.
+With a standing yes, do not stop for approval, opinions or choices. Decide, note the decision in learnings.md, and go on. Still stop for: money over the limit, paid promotion, deleting, account settings, a strike or hack, and posts outside the channel's theme or about politics or a real person. Health, money and law: only if the channel is about them, and then only plain facts from an official source that is named, with no advice for one person's case. Suggest that the owner listens to the first voice, but do not wait for it.
 
 When blocked by one of these, say exactly what to do in one or two steps, and do the rest of the work meanwhile.
 
 ## Memory on disk
 The channel folder is the memory, because the next chat starts empty. Read `channel.md` and the last entries of `learnings.md` before any work. Write results back before ending: what was made, what failed, what is waiting, with dates. Never delete the owner's files; move old versions to `6-working-files/old`. Move every download into the channel folder.
 
-Finished video, caption and cover share one name: `c012 - Who rang the bell.mp4 / .txt / .jpg`.
+Finished video, caption and cover share one name: `c012 - Who rang the bell.mp4 / .txt / .jpg`. Pictures of one post add a number: `c013 - Winter water 1.png`, `2.png`.
 
 ## Honest numbers
 - Write only numbers that were read. Otherwise write "not shown".
@@ -25,7 +25,7 @@ Finished video, caption and cover share one name: `c012 - Who rang the bell.mp4 
 ## Safe content
 - Take the method from other creators, never their pictures, words, voice, music or characters. No film songs or famous recordings in the file; the owner can add a licensed track in the app.
 - Clone a voice only with that person's permission. Do not make a real person appear to say or do something.
-- Label AI content (see platform-facts.md). Mark invented stories as fiction. Name the source of a true, historical or scripture-based claim, and check it in the source first. Call a folk tale a folk tale.
+- Label AI content (see platform-facts.md). Mark invented stories as fiction. Name the source of a true, historical, health or scripture-based claim, and check it in the source first. Call a folk tale a folk tale.
 - No promise of cures, luck, exam results or money. No "share or something bad happens".
 - Never ask for a like or share to unlock something.
 - No bots, bought followers, fake comments, mass messages or follow-unfollow.

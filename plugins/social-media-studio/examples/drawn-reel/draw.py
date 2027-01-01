@@ -1,11 +1,14 @@
 """Scenes of the demo reel, drawn in code. pip install skia-python numpy. 
 python3 draw.py render 0   (scenes 0 to 8, then sound.py, then make_reel.py plan.json)
-Reuse the helpers at the top: bg, rays, leaf, face, caption. Write new scenes for a new video."""
-import skia, math, subprocess, sys, random
+Copy this file to your working folder, keep the helpers at the top (bg, rays, leaf, face) and write new scenes.
+Then set FONTS to the plugin's fonts folder. caption() draws Latin letters only: Hindi and Punjabi break in it,
+so put those words in "texts" in plan.json, where make_reel.py joins the letters correctly."""
+import skia, math, os, subprocess, sys, random
 from pathlib import Path
 W,H,FPS=1080,1920,30
 OUT=Path(__file__).parent/"src"; OUT.mkdir(exist_ok=True)
-TF=skia.Typeface.MakeFromFile(str(Path(__file__).resolve().parents[2]/"fonts/NotoSans-Bold.ttf"))
+FONTS=Path(os.environ.get("FONTS") or Path(__file__).resolve().parents[2]/"fonts")
+TF=skia.Typeface.MakeFromFile(str(FONTS/"NotoSans-Bold.ttf")); assert TF, f"no font in {FONTS}"
 def C(h,a=255): return skia.Color((h>>16)&255,(h>>8)&255,h&255,a)
 def fill(col,a=255,sh=None):
     p=skia.Paint(AntiAlias=True,Color=C(col,a)); 

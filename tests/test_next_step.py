@@ -31,6 +31,9 @@ assert who([R("fix", tries="2")]) == "video-producer"
 a, _, _, o = decide(FULL + [R("fix", tries="3")], ASK, NOW); assert a == "nobody" and o
 # with a standing yes nobody is asked: the video is dropped and the work goes on
 a, task, _, o = decide(FULL + [R("fix", tries="3")], YES, NOW); assert a == "main session" and "stopped" in task and not o
+# a day that has passed is never posted late without a decision; today still counts
+assert "passed" in decide([R("script", date="2026-12-31")], YES, NOW)[1] and who([R("script", date="2027-01-01")], YES) == "video-producer"
+assert "passed" in decide([R("approved", date="2027-01-01", time="9:00")], YES, NOW)[1]
 # a blocked platform waits
 a, _, _, o = decide(FULL + [R("approved", wait_until="2027-01-01 20:00", note="not signed in", **DAY)], ASK, NOW); assert a == "nobody" and "signed" in o[0][0]
 assert who(FULL + [R("approved", wait_until="2027-01-01 08:00", **DAY)]) == "publisher"
@@ -62,6 +65,10 @@ with tempfile.TemporaryDirectory() as t:
     r = run(n, c, "--set", "c001", "checked"); assert "NEXT: nobody" in r.stdout and "OWNER: c001" in r.stdout and "dashboard not written" not in r.stdout
     page = (c / "dashboard.html").read_text(encoding="utf-8")
     assert "तुलसी" in page and "<script>alert" not in page and "{{" not in page and "Needs you" in page
+    assert "c003" in run(n, c, "--add", "Moon night", "Sky", "reel", "date=2099-01-22").stdout and (c / "tracker.csv").read_text(encoding="utf-8").count("2099-01-22") == 3
+    assert run(n, c, "--add", "x", "y", "dat=1").returncode != 0
+    run(n, c, "--add", "Slides", "Sky", "carousel"); assert "Slides,Sky,carousel,youtube" not in (c / "tracker.csv").read_text(encoding="utf-8")
+    (c / "1-coming/c001 - Tulsi.txt").write_text("caption"); run(n, c, "--set", "c001", "checked"); assert "1-coming/c001 - Tulsi.txt" in (c / "tracker.csv").read_text(encoding="utf-8")
     assert run(n, c, "--set", "c001", "wrong").returncode != 0 and "private/" in (c / ".gitignore").read_text()
     for s in ("check_schedule.py", "review_numbers.py"): assert "Traceback" not in run(S / s, c).stderr
 print("command line and dashboard: all checks pass")

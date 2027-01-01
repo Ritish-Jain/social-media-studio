@@ -27,7 +27,7 @@ One natural voice, native to the language. Record all lines in one take with lon
 
 No voice tool: make a version without a voice. Put the words in `texts` in the plan, with music and sound effects, and say so.
 
-No picture tool: draw moving scenes with code. `examples/drawn-reel` in the plugin folder is a complete reel made that way (`draw.py` draws characters with faces, water, hands and light; `sound.py` makes the effects; needs `pip install skia-python`). Reuse its helpers and draw new scenes. Things must move, and a face makes people care.
+No picture tool: draw moving scenes with code. `examples/drawn-reel` in the plugin folder is a complete reel made that way (`draw.py` draws characters with faces, water, hands and light; `sound.py` makes the effects; needs `pip install skia-python`). Reuse its helpers and draw new scenes. Things must move, a face makes people care, and the picture fills the whole frame: no empty strip under the characters, and a different place or view in at least every third shot.
 
 ## 4. Build
 Write a `plan.json` and run `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/make_reel.py plan.json`. The script's head explains every field. Shots can start on a voice line, so cuts land on words. Typical:
@@ -42,7 +42,7 @@ Write a `plan.json` and run `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/make_reel.py 
 For a long video use `"size": [1920, 1080]`. Join several short stories rather than stretching one. Put the best moment first, add chapters, and make the thumbnail a big face, at most 4 words, and an empty bottom right corner.
 
 ## 5. Check
-Run `check_video.py`, open the contact sheet, and repair what you see. In a channel folder stop here: the router sends the video to the quality-checker next. For a single video outside a channel, use the quality-checker agent now, then hand the video over.
+Run `check_video.py`, open the contact sheet, and repair what you see. In a channel folder stop here: the router sends the video to the quality-checker next. For a single video outside a channel, use the quality-checker agent now, then hand the video over. Tell it if the video is for children.
 
 ## 6. Finish
 Save video, cover and caption text with one name. Caption: first sentence in typed words, one line that invites an answer, source or fiction note, "link in profile" instead of a link, at most 5 hashtags. In a channel folder add or update one row per platform in `tracker.csv` with status `made`.

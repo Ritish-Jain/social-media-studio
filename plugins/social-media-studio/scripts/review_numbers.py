@@ -70,11 +70,12 @@ def main():
             g = defaultdict(list)
             for r in R: g[(r.get(k) or "not set").strip() or "not set"].append(r)
             if len(g) < 2: continue
-            print(f"\n| {name} | Posts | Middle views | Best | Saves+shares per 100 | Trust |\n|---|---|---|---|---|---|")
+            print(f"\n| {name} | Posts | Middle views | Best | Middle % stayed | Saves+shares per 100 | Trust |\n|---|---|---|---|---|---|---|")
             for key, rs in sorted(g.items(), key=lambda x: -S.median(num(r, "views") for r in x[1])):
                 v = [num(r, "views") for r in rs]; known = [r for r in rs if (num(r, "saves") is not None or num(r, "shares") is not None) and num(r, "views")]
                 ss = f"{sum((num(r, 'saves') or 0) + (num(r, 'shares') or 0) for r in known) / sum(num(r, 'views') for r in known) * 100:.1f}" if known else "-"
-                print(f"| {key} | {len(rs)} | {S.median(v):,.0f} | {max(v):,.0f} | {ss} | {'hint only' if len(rs) < 5 else 'some' if len(rs) < 15 else 'fair'} |")
+                sp = [num(r, "stayed_pct") for r in rs if num(r, "stayed_pct") is not None]; sp = f"{S.median(sp):.0f}%" if sp else "-"
+                print(f"| {key} | {len(rs)} | {S.median(v):,.0f} | {max(v):,.0f} | {sp} | {ss} | {'hint only' if len(rs) < 5 else 'some' if len(rs) < 15 else 'fair'} |")
         hits = [r for r in R if num(r, "views") >= max(3 * med, 1)]
         print("\nBreakouts (3 times the middle post or more):", "; ".join(f"{r.get('title') or r['id']} ({num(r, 'views'):,.0f})" for r in sorted(hits, key=lambda r: -num(r, "views"))[:8]) or "none")
 

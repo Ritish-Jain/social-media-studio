@@ -36,4 +36,10 @@ with tempfile.TemporaryDirectory() as t:
     def refuse(req, timeout): raise urllib.error.HTTPError("u", 400, "no", {}, io.BytesIO(b"bad key SECRET"))
     media.urllib.request.urlopen = refuse; v.write_text(json.dumps({"lines": [{"text": "x", "out": "c.wav"}]}))
     e = run("voice", t, v); assert "400" in e and "SECRET" not in e            # the key never reaches the screen
+    tries = []
+    def proxy(req, timeout): tries.append(1); raise urllib.error.URLError("Tunnel connection failed: 403 host is not on the allow list")
+    def wall(req, timeout): tries.append(1); raise urllib.error.HTTPError("u", 403, "no", {}, io.BytesIO(b'request blocked: no rule allows host "x"'))
+    for blocked in (proxy, wall):                                              # says which setting to change, and does not keep trying
+        media.urllib.request.urlopen = blocked; tries.clear()
+        assert "BLOCKED" in run("voice", t, v) and len(tries) == 1
 print("media: all checks pass")

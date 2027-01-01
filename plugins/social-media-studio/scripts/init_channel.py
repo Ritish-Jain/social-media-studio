@@ -22,6 +22,7 @@ CHANNEL = """# Channel
 - Similar accounts to watch:
 - Goal (followers, income, customers) and by when:
 - Platforms and handles:
+- Tools to use (pictures, voice, posting, research):
 - Made for kids: yes / no
 - Time zone:
 

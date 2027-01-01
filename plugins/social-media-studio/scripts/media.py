@@ -21,6 +21,11 @@ VOICE_MODEL, PICTURE_MODEL = "gemini-3.8-flash-tts", "gemini-nano-banana-2.1"
 PICTURE_USD = 0.034        # one 1K picture, price page read 1 January 2027
 MIME = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp"}
 
+BLOCKED = """BLOCKED. Claude's own network setting stops this computer from reaching Google. Trying again does not help.
+The owner changes it once: Claude, Settings, Capabilities, "Use the internet while making files" on, Allowed websites, Manage,
+Add a website: generativelanguage.googleapis.com. Then start a new chat. On a team plan the admin does this.
+Until then make the video without a voice, with captions."""
+
 def find(node, kind):
     """First base64 block of this type, wherever the answer puts it."""
     if isinstance(node, dict):
@@ -40,9 +45,11 @@ def call(key, body, kind):
             sys.exit(f"The answer has no {kind}. The text was probably refused: use plainer words.")
         except urllib.error.HTTPError as e:
             text = e.read().decode(errors="replace")[:300].replace(key, "***")
+            if "request blocked" in text or "allow list" in text: sys.exit(BLOCKED)
             if e.code not in (429, 500, 503) or wait is None:
                 sys.exit(f"Gemini said no ({e.code}). {'Limit reached: try again tomorrow.' if e.code == 429 else text}")
         except (urllib.error.URLError, TimeoutError) as e:
+            if "Tunnel connection failed: 403" in str(e): sys.exit(BLOCKED)
             if wait is None: sys.exit(f"Gemini cannot be reached: {e}")
         time.sleep(wait)
 

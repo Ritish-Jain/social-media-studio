@@ -8,7 +8,7 @@ description: >
 
 # Kids channel
 
-Read `${CLAUDE_PLUGIN_ROOT}/references/ground-rules.md` and the kids rows in `platform-facts.md`. Small children cannot judge what they see, so every video must be kind, true and safe to copy.
+Read `${CLAUDE_PLUGIN_ROOT}/references/ground-rules.md` and the kids rows in `platform-facts.md`. No channel folder yet: make it as in `start`, step 2. Small children cannot judge what they see, so every video must be kind, true and safe to copy.
 
 ## What changes for kids
 - Set every upload "made for kids". Comments and notifications are off, so growth comes from **search and suggestions**. Titles and thumbnails matter most.
@@ -29,7 +29,7 @@ One main character plus 4 to 6 friends, each with one clear trait (always hungry
 | Joined video, 8 to 12 min | 5 to 10 stories in a row, best first, for watch hours |
 | Bedtime | slow, dark blue, one warm light, no surprises |
 
-Write new words and tunes, even for a well-known rhyme topic.
+Write new words and tunes, even for a well-known rhyme topic. A 25 second rhyme is 12 to 14 short lines, two to a picture. Without a singing voice, put each line on screen large (`caption_size` 1.3) over your own music, in time with it, and say that it has no singing yet.
 
 ## Picture and sound
 New shot every 2 to 4 seconds, bedtime slower. Colour strong but not neon. Simple hard cuts. Voices playful and clear, music soft. No loud shocks, flashing, violence, scary faces, brands, unhealthy food as a prize, or actions dangerous to copy (climbing, plugs, water alone, strangers).
@@ -40,4 +40,4 @@ Typed words first, then the story's name: "Billi Wala Cartoon | The cat who lost
 ## Rhythm
 Start with 1 or 2 a day, or fewer: one channel posted 26 in a day and views fell right after. After every 5 stories make one joined video. Do not expect songs to work only because big channels have them; on the same small channel long songs got almost no views and animal stories did.
 
-Make with `make-reel`, and ask the quality-checker agent for the kids check.
+Make with `make-reel`; the quality-checker then does the kids check.

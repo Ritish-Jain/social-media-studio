@@ -78,6 +78,8 @@ Every channel folder has a `dashboard.html`. Open it and see who is working, whe
 | Painted pictures | the same key | about 0.034 USD a picture; stops at the monthly limit you set |
 | Trend research | vidIQ connector, or web search | free plan with credits, or free |
 
+In the Claude app, voice and pictures also need one setting: **Settings > Capabilities > Use the internet while making files > Allowed websites > Manage**, then add `generativelanguage.googleapis.com` and start a new chat. Claude's Free plan does not offer it. Claude Code on your own computer does not need it.
+
 Nothing in this table is required to make videos. Without it Claude draws the scenes itself, as in the demo. Videos are built with Python 3 and ffmpeg. Agents need Claude Code or the Claude app where it offers agents; in a plain chat Claude does the steps one after another.
 
 Prices and plans were read on 1 January 2027.

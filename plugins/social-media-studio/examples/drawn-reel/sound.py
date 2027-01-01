@@ -30,13 +30,3 @@ for k,c in enumerate(ch):
 for i,m in enumerate(mel):
     if m: add(i/2,mar(N(m)),.55)
 L=int(bars*4*b*R); y=x[:L].copy(); y[:R]+=x[L:L+R]; save("music.wav",y,.7)
-import json
-# (caption, seconds it stays, starts shot)
-L=[("Patta peela hua.",1.2,1),("Aapko laga pyaas lagi hai?",1.6,0),("Toh aur paani daal diya!",2.2,2),("Jadon ko hawa nahi mili.",1.8,3),("Woh sadne lagi.",1.7,4-4),("Paani se pehle",1.1,4),("ungli mitti mein daalo.",1.7,0),("Geeli mitti chipki?",1.25,5),("Aaj paani nahi.",1.25,0),("Sookhi nikli?",1.2,6),("Ab paani do.",1.2,0),("Gamle ke neeche",1.0,7),("chhed zaroori hai.",1.5,0),("Pyaar roz do,",1.1,8),("paani nahi.",1.2,0),("Roz paani dene",1.1,0),("wale ko bhejo!",1.5,0)]
-for i,(l,d,_) in enumerate(L): save(f"q{i:02d}.wav",np.zeros(int((d-.1)*R)))
-plan={"out":"../../1-coming/c001 - Money plant ke patte peele kyun.mp4","font":"Poppins",
- "voice":[{"file":f"src/q{i:02d}.wav","text":l,"gap":.1} for i,(l,d,_) in enumerate(L)],"voice_start":2.4,
- "shots":[{"src":"src/s0.mp4"}]+[{"src":f"src/s{k}.mp4","line":i} for i,(l,d,k) in enumerate(L) if k],
- "music":"src/music.wav","music_below_voice_db":6,"music_end_rise_db":4,"keywords":["peela","hawa","ungli","geeli","sookhi","chhed","pyaar","bhejo","sadne"],"caption_words":5,"tail":.1,
- "sfx":[{"file":"src/"+f,"at":a,"db":g} for f,a,g in(("pour.wav",0,-10),("fall.wav",3.1,-16),("pour2.wav",5.5,-9),("bubbles.wav",7.5,-9),("pop.wav",11.6,-6),("buzz.wav",14.45,-14),("ding.wav",16.9,-10),("drip.wav",18.7,-13),("pop.wav",21.6,-7))]}
-Path(O.parent/"plan.json").write_text(json.dumps(plan,indent=1))

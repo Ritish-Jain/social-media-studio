@@ -19,10 +19,11 @@ plan.json (paths are relative to the plan file):
   "music": "m.mp3", "music_below_voice_db": 12, "music_end_rise_db": 6,
   "sfx": [ {"file": "bell.wav", "at": 1.2, "db": -6} ],
   "keywords": ["bell"], "keyword_colour": "FFD400",
-  "caption_words": 3, "captions": true, "tail": 1.0, "cover_at": 1.0
+  "caption_words": 3, "caption_size": 1.0, "captions": true,     caption_size 1.3 for small children
+  "tail": 1.0, "cover_at": 1.0
 }
 A shot starts on the first word of voice line "line", or at "start" seconds. It lasts until the next shot.
-With no voice, give "duration" in seconds.
+With no voice, give "duration" in seconds; each text then stays whole, up to 8 words at a time.
 """
 import json, os, re, shutil, subprocess, sys, tempfile
 from pathlib import Path
@@ -90,7 +91,7 @@ def group(words, n):
 
 def captions(plan, timed, total, path):
     w, h = plan["size"]; k = min(w, h) / 1080
-    own = plan.get("font") if plan.get("font_file") else None; font = own or "Noto Sans"; cs, ts = int(96 * k), int(112 * k); low = int(h * (.24 if h > w else .09))
+    own = plan.get("font") if plan.get("font_file") else None; font = own or "Noto Sans"; cs, ts = int(96 * k * float(plan.get('caption_size', 1))), int(112 * k); low = int(h * (.24 if h > w else .09))
     col = bgr(plan.get("keyword_colour", "FFD400")); keys = {clean(x) for x in plan.get("keywords", [])}
     style = "Style: {},{},{},&H00FFFFFF,&H0,&H00000000,&H96000000,-1,0,0,0,100,100,0,0,1,{},{},{},{},{},{},1"
     side = int(w * .08)
@@ -102,7 +103,7 @@ def captions(plan, timed, total, path):
     if plan.get("title"):
         out.append(f"Dialogue: 1,{ass_time(0)},{ass_time(min(total, plan.get('title_seconds', 2.5)))},T,,0,0,0,,{' '.join(tagged(x, own, ts) for x in safe(plan['title']).split())}")
     if plan.get("captions", True):
-        n = max(1, int(plan.get("caption_words", 3)))
+        n = max(1, int(plan.get("caption_words", 3 if plan.get("voice") else 8)))
         for ln, a, b in timed:
             words = safe(ln.get("text", "")).split()
             groups = group(words, n)

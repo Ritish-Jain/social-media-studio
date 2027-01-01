@@ -49,4 +49,4 @@ From three real channels, December 2026. Treat as warnings.
 - Several accounts in one browser: read the active name before every upload, and switch back afterwards.
 
 ## Sizes
-Reel or Short 1080x1920. Instagram picture 1080x1350. Long video 1920x1080. Thumbnail 1280x720 with the bottom right corner empty. Keep text away from the top 13%, bottom 20% and right edge of a vertical video.
+Reel or Short 1080x1920. Instagram picture 1080x1350. Long video 1920x1080. Thumbnail 1280x720 with the bottom right corner empty. Keep text away from the top 13%, bottom 20% and the last 10% on the right of a vertical video.

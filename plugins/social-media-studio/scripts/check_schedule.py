@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Find problems in tracker.csv before they cost a posting slot.
 Usage: python3 check_schedule.py tracker.csv [--per-day 5] [--today YYYY-MM-DD]
-One row in the tracker = one video on one platform. Status: idea, made, scheduled, live.
+One row in the tracker = one video on one platform. Looks only at rows that are scheduled or live.
 """
 import argparse, csv, datetime as D, re, sys
 from collections import defaultdict
@@ -42,7 +42,7 @@ def main():
     for pl, ds in sorted(ahead.items()):
         last = max(ds); miss = [today + D.timedelta(x) for x in range((last - today).days + 1) if today + D.timedelta(x) not in ds and not day[pl, today + D.timedelta(x)]]
         print(f"{pl}: planned until {last:%d %b}" + (f", empty days: {', '.join(f'{m:%d %b}' for m in miss)}" if miss else ""))
-    if not ahead: print("Nothing is scheduled from today on.")
+    if not ahead: bad.insert(0, "nothing is scheduled from today on")
     print(f"\n{len(bad)} problem(s)"); [print(" -", b) for b in bad]
     sys.exit(1 if bad else 0)
 

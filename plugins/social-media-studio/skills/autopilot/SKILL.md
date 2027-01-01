@@ -18,8 +18,8 @@ Do not choose from memory. Ask the router, which reads the state of every video 
 
 It prints `NEXT` (the agent), `TASK`, `VIDEOS`, and `OWNER` for anything waiting for a yes. Then:
 1. Start that agent with that task for those videos, and the files the agent before it left.
-2. Check the result yourself: open the file, read the row.
-3. Save the status with the same script; it answers with the next agent: `next_step.py "<channel folder>" --set c001 made`. Add a platform name for one platform only, and `"note=..."` for a reason. New ideas: `--add "Title" "Topic" "reel"`. Do not edit or read `tracker.csv` whole by hand.
+2. Wait for its report, then check the result yourself: open the file, read the row.
+3. Save the status with the same script; it answers with the next agent: `next_step.py "<channel folder>" --set c001 made`. Add a platform name for one platform only, and `"note=..."` for a reason. New ideas: `--add "Title" "Topic" "reel"`, with `date=YYYY-MM-DD` when it must go out on that day. Do not edit or read `tracker.csv` whole by hand.
 4. Repeat until it says `nobody`, or only the owner can move things on.
 
 Each agent works from what the one before it left in `6-working-files/<id>/`:
@@ -32,6 +32,8 @@ Each agent works from what the one before it left in `6-working-files/<id>/`:
 | quality-checker | the finished video and both files | `check.md` (the main session saves it) |
 | publisher | video, caption, tracker | posts that were read back |
 | growth-analyst | the numbers | lessons in `learnings.md`, which trend-scout reads next |
+
+Before the publisher, look yourself whether a posting tool or an allowed signed-in browser is there. If not, do not start the agent: set the row to `approved` with `wait_until=` 12 hours later and the reason in `note`, which shows on the dashboard, and go on. When the owner has connected something, clear it with `wait_until=`.
 
 With `Schedule or publish: yes` do not stop between steps. Go round until the router says `nobody`.
 
