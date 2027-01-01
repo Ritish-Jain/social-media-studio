@@ -6,16 +6,17 @@ Usage: python3 check_video.py video.mp4 [--long] [--sheet sheet.jpg]
 """
 import argparse, array, json, math, re, subprocess, sys, tempfile
 from pathlib import Path
+from toolbox import ffmpeg, probe
 
 def ff(*a):
-    r = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", *map(str, a)], capture_output=True, text=True)
+    r = subprocess.run([ffmpeg(), "-hide_banner", "-nostats", *map(str, a)], capture_output=True, text=True, errors="replace")
     if r.returncode:
         sys.exit("ffmpeg stopped:\n" + r.stderr[-800:])
     return r.stderr
 
 def each_second(f, af):
     """Loudness of every second in dB, at a phone's sound quality."""
-    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(f), "-vn", "-af", af, "-ac", "1", "-ar", "8000", "-f", "s16le", "-"], capture_output=True).stdout
+    raw = subprocess.run([ffmpeg(), "-v", "error", "-i", str(f), "-vn", "-af", af, "-ac", "1", "-ar", "8000", "-f", "s16le", "-"], capture_output=True).stdout
     s = array.array("h", raw[:len(raw) // 2 * 2]); return [20 * math.log10(math.sqrt(sum(x * x for x in s[i:i + 8000]) / 8000) / 32768 + 1e-6) for i in range(0, len(s) - 7999, 8000)]
 
 def main():
@@ -23,12 +24,10 @@ def main():
     o = ap.parse_args(); f = Path(o.video)
     if not f.is_file():
         sys.exit(f"File not found: {f}")
-    info = json.loads(subprocess.run(["ffprobe", "-v", "error", "-show_streams", "-show_format", "-of", "json", str(f)], capture_output=True, text=True).stdout or "{}")
-    v = next((s for s in info.get("streams", []) if s["codec_type"] == "video"), None)
-    a = next((s for s in info.get("streams", []) if s["codec_type"] == "audio"), None)
-    if not v:
+    info = probe(f); a = info["sound"]
+    if not info["size"] or not info["seconds"]:
         sys.exit("No picture in this file")
-    d = float(info["format"]["duration"]); w, h = v["width"], v["height"]; bad = []; ok = []
+    d = info["seconds"]; w, h = info["size"]; bad = []; ok = []
     def say(good, text): (ok if good else bad).append(text)
     say(o.long or h > w, f"size {w}x{h}" + ("" if o.long or h > w else ": not vertical"))
     say(min(w, h) >= 720, f"short side {min(w, h)} px")
@@ -68,7 +67,7 @@ def main():
     for x in bad: print("  [fix]", x)
     for x in ok: print("  [ok] ", x)
     print("  cuts at:", " ".join(f"{c:.1f}" for c in cuts) or "none"); print("  contact sheet:", sheet)
-    said = str(info["format"].get("tags", {}).get("comment", ""))
+    said = info["comment"]
     print("  [ok]  somebody speaks" + said[10:] if said.startswith("voice: yes") else f"  [look] NOBODY SPEAKS in this video{said[9:]}. The words on screen must be spoken whenever a voice can be made." if said.startswith("voice: no") else "  [look] cannot tell whether somebody speaks: listen")
     if shots: print("  first and last picture of every shot, in pairs:", shots)
     print("  Not checked here: text at the edges, spelling, accent, facts, and whether the pictures look right. A cut between two similar pictures can be missed.")

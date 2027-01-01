@@ -8,12 +8,12 @@ description: >
 
 # Find ideas that people already want
 
-Read `${CLAUDE_PLUGIN_ROOT}/references/ground-rules.md` and `what-works.md` beside it. Use the trend-scout agent when agents are available, or follow its steps.
+Read `${CLAUDE_PLUGIN_ROOT}/references/ground-rules.md` and `what-works.md` beside it. Use the trend-scout agent when agents are available, or follow its steps. An idea is only called trending when `trends.py` says PROVEN.
 
 ## Where to look
 1. **The channel itself**: comments, and the posts with the most saves and shares. A winner deserves a second part or a sibling on the same feeling.
 2. **Search suggestions**: type the start of 10 phrases on YouTube. Note the exact words, including how people spell them.
-3. **Strong posts from the last 30 days**, judged against that account's usual numbers. A small page with one post at 50 times its normal tells more than a big page's average day.
+3. **Strong posts from the last 30 days**, each one a row in `trends.csv`, judged against that account's usual numbers. A small page with one post at 50 times its normal tells more than a big page's average day.
 4. **The calendar**: festivals, exams, seasons and first days in the next 3 weeks. Date posts can rise fast but do not hit every time.
 
 ## Study a post
@@ -30,4 +30,4 @@ Write down: first 2 seconds, first spoken line, length, seconds between new pict
 - Before and after; two choices, which one?
 
 ## Output
-Save to `ideas.md`. In a channel folder also add each chosen idea with `next_step.py "<channel folder>" --add "Title" "Topic" "reel"`, which gives it an id, and put its `research.md` in that id's folder. Show the best 5: score, title, first 2 seconds, typed words, why now. Aim for a mix: about half close to what already works, a third new angles, the rest brave tries. Recommend one and say why. Write down which ideas the owner liked or refused, so the next list fits better.
+Save to `ideas.md`. In a channel folder also add each chosen idea with `next_step.py "<channel folder>" --add "Title" "Topic" "reel"`, which gives it an id, and put its `research.md` in that id's folder. An idea the owner brought gets `source=owner` at the end and needs no trend. Show the best 5: score, title, first 2 seconds, typed words, why now. Aim for a mix: about half close to what already works, a third new angles, the rest brave tries. Recommend one and say why. Write down which ideas the owner liked or refused, so the next list fits better.

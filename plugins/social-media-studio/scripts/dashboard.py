@@ -3,10 +3,11 @@
 next_step.py calls this after every step, so the page is always current. By hand: python3 dashboard.py "<channel folder>"
 One file, no internet, nothing is sent anywhere.
 """
-import csv, datetime as D, re, statistics as S, sys
+import csv, datetime as D, json, re, statistics as S, sys
 from html import escape as h
 from pathlib import Path
 from urllib.parse import quote
+import trends
 
 TEAM = [("trend-scout", "Trend scout", "Finds what is trending", '<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>'),
         ("script-writer", "Script writer", "Writes the script", '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13 7 4 4"/>'),
@@ -46,15 +47,33 @@ def build(root, rows, channel, now, decision):
     title = {i: G(rs[0], "title") or i for i, rs in videos.items()}
     step = lambda i: min((STAGE.get(G(r, "status"), ("", 0, ""))[1] for r in videos[i]), default=0)
 
+    lit, said = agent, ""
+    try:                                                    # what an agent last said about its own work, with next_step.py --work
+        live = json.loads((root / "6-working-files" / "now.json").read_text(encoding="utf-8"))
+        if now - D.datetime.fromisoformat(live["at"]) < D.timedelta(minutes=30): lit, said = live["agent"], live["text"]
+    except (OSError, ValueError, KeyError): pass
     waiting = {a[0]: sum(any(STAGE.get(G(r, "status"), ("", 0, ""))[2] == a[0] and G(r, "status") != "scheduled" for r in rs) for rs in videos.values()) for a in TEAM}
-    relay = "".join(f'<li class="{"on" if k == agent else ""}"{" aria-current=step" if k == agent else ""}><span class="lamp">{icon(p)}</span>'
+    relay = "".join(f'<li class="{"on" if k == lit else ""}"{" aria-current=step" if k == lit else ""}><span class="lamp">{icon(p)}</span>'
                     f'<b>{n}</b><small>{many(waiting[k], "video") + " waiting" if waiting[k] else what}</small></li>' for k, n, what, p in TEAM)
     who = ", ".join(title.get(i, i) for i in ids[:3]) + (f" and {len(ids) - 3} more" if len(ids) > 3 else "")
     busy = agent != "nobody"
-    headline = DOING.get(agent, "Everything is done for now") if busy else ("Waiting for you" if owner else "Everything is done for now")
+    headline = said or (DOING.get(agent, "Everything is done for now") if busy else "Waiting for you" if owner else "Everything is done for now")
 
     asks = "".join(f'<li><b>{h(", ".join(title.get(i, i) for i in who_))}</b><span>{h(why[0].upper() + why[1:])}.</span></li>' for why, who_ in owner)
     need = f'<section class="need" aria-labelledby="n"><h2 id="n">Needs you</h2><ul>{asks}</ul><p>Answer in your Claude chat, for example: <q>yes, post it</q>.</p></section>' if owner else ""
+
+    def papers(i):
+        out = ""
+        for f, words in (("research.md", "Why this idea"), ("script.md", "Script and video plan"), ("plan-check.md", "Check of the plan"), ("check.md", "Check of the video")):
+            p = root / "6-working-files" / i / f
+            if p.is_file(): out += f'<details id="{h(i)}-{f[:-3]}"><summary>{words}</summary><pre>{h(p.read_text(encoding="utf-8", errors="replace")[:12000])}</pre></details>'
+        return out
+    today = now.date(); hot = sorted(trends.good(root, today), key=lambda r: -trends.num(r["views"]) / trends.num(r["usual_views"])); seen = len(trends.load(root))
+    shared = {}
+    for r in hot: shared.setdefault(r["reason"].strip().lower(), set()).add(r["channel"].strip().lower())
+    trend = "".join(f'<li><a href="{h(r["link"])}" target="_blank" rel="noopener noreferrer">{h(r["title"] or r["link"])}</a><small>{h(r["channel"])}, {trends.num(r["views"]):,.0f} views, {trends.num(r["views"]) / trends.num(r["usual_views"]):.0f} times its usual, {many((today - trends.day(r["posted"])).days, "day")} old</small>'
+                    f'<p><b>{h(r["reason"])}</b>{"" if len(shared[r["reason"].strip().lower()]) >= trends.MIN_CHANNELS else " (a guess so far)"}: {h(r["why"])}</p></li>' for r in hot[:8] if r["link"].startswith("http"))
+    trend = (f'<ul class="hot">{trend}</ul>' if trend else '<p class="empty">Nothing yet. The trend scout fills this with videos from the last 30 days and the reason people watch them.</p>') + (f'<p class="muted">{many(seen, "video")} looked at, {len(hot)} counted.</p>' if seen else "")
 
     cards = []
     for i in sorted((i for i in videos if any(G(r, "status") not in ("live", "stopped") for r in videos[i])), key=lambda i: (-step(i), i))[:12]:
@@ -63,7 +82,7 @@ def build(root, rows, channel, now, decision):
         img = f'<span class="pic"><img src="{quote(str(pic.relative_to(root)))}" alt="" loading="lazy" onerror="this.parentNode.remove()"></span>' if pic else ""
         note = f'<p class="note">{h(G(r, "note"))}</p>' if G(r, "note") and G(r, "status") in ("fix", "approved") else ""
         cards.append(f'<li>{img}<div><h3>{h(title[i])}</h3><p>{words}<span class="muted">, step {n} of 6</span></p>'
-                     f'<span class="bar" aria-hidden="true">{"<i class=d></i>" * n + "<i></i>" * (6 - n)}</span>{note}</div></li>')
+                     f'<span class="bar" aria-hidden="true">{"<i class=d></i>" * n + "<i></i>" * (6 - n)}</span>{note}{papers(i)}</div></li>')
     board = f'<ul class="cards">{"".join(cards)}</ul>' if cards else '<p class="empty">No videos yet. In your Claude chat say <q>run my channel</q>.</p>'
 
     days = []
@@ -91,11 +110,11 @@ def build(root, rows, channel, now, decision):
     log = root / "6-working-files" / "activity.csv"; events = []
     if log.is_file():
         with log.open(encoding="utf-8", newline="") as f: events = list(csv.reader(f))[-8:][::-1]
-    done = "".join(f'<li><time>{h(e[0][11:16] if e[0][:10] == f"{now:%Y-%m-%d}" else e[0][5:16])}</time><span><b>{h(title.get(e[1], e[1]))}</b> {h(STAGE.get(e[2], (e[2],))[0].lower())}{h(f" on {brand(e[3])}" if len(e) > 3 and e[3] else "")}</span></li>' for e in events if len(e) > 2)
+    done = "".join(f'<li><time>{h(e[0][11:16] if e[0][:10] == f"{now:%Y-%m-%d}" else e[0][5:16])}</time><span><b>{h(title.get(e[1], e[1]))}</b> {h(STAGE.get(e[2], (e[2],))[0].lower())}{h(f" on {brand(e[3])}" if len(e) > 3 and e[3] else "")}</span></li>' for e in events if len(e) > 2 and e[2] != "work")
 
     page = PAGE
     for k, v in {"NAME": h(name), "MODE": "Posts go out by themselves" if auto else "You see each batch before it is posted", "STAMP": D.datetime.now().astimezone().isoformat(timespec="seconds"),
-                 "CLOCK": f"{now:%H:%M}, {now.day} {now:%b}", "BUSY": "1" if busy else "", "HEAD": h(headline), "WHO": h(who), "RELAY": relay, "NEED": need, "BOARD": board, "DAYS": "".join(days),
+                 "CLOCK": f"{now:%H:%M}, {now.day} {now:%b}", "BUSY": "1" if busy else "", "HEAD": h(headline), "WHO": h(who), "RELAY": relay, "NEED": need, "BOARD": board, "DAYS": "".join(days), "TREND": trend, "SAID": "1" if said else "",
                  "NUMBERS": numbers, "DONE": f'<ul class="log">{done}</ul>' if done else '<p class="empty">Nothing yet.</p>'}.items():
         page = page.replace("{{" + k + "}}", v)
     tmp = root / "dashboard.html.part"; tmp.write_text(page, encoding="utf-8"); tmp.replace(root / "dashboard.html")
@@ -123,24 +142,26 @@ section{background:var(--card);border:1px solid var(--line);border-radius:14px;p
 .scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:8px 0 8px 16px;border-top:1px solid var(--line);vertical-align:bottom}thead th{border:0;color:var(--soft);font-weight:400;font-size:.875rem;line-height:1.3}th:first-child{text-align:left;padding-left:0}section h3+ul,.scroll+h3{margin-top:12px}
 .top li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;margin-bottom:12px}.top span{overflow-wrap:anywhere}.top b{font-variant-numeric:tabular-nums}.top i{grid-column:1/-1;height:8px;border-radius:0 4px 4px 0;background:var(--done)}
 .log li{display:grid;grid-template-columns:92px minmax(0,1fr);gap:12px;padding:5px 0}.log b{font-weight:600}.empty{color:var(--soft)}
+.hot li{padding:10px 0;border-top:1px solid var(--line)}.hot li:first-child{border:0;padding-top:0}.hot a{color:var(--done);font-weight:600;overflow-wrap:anywhere}details{margin-top:6px}summary{cursor:pointer;color:var(--done);min-height:28px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:.9375rem/1.55 inherit;font-family:inherit;max-height:420px;overflow:auto;padding:12px;margin-top:6px;border-radius:8px;background:var(--bg)}
 @media(max-width:800px){.grid{grid-template-columns:minmax(0,1fr)}.relay{grid-template-columns:1fr;text-align:left;gap:12px}.relay li{display:grid;grid-template-columns:52px 1fr;column-gap:14px;padding:0}.relay li+li::before{display:none}.lamp{grid-row:1/3;margin:0}.relay b{align-self:end}.relay small{align-self:start}}
 @media(prefers-reduced-motion:no-preference){.air .on .lamp{animation:p 2s ease-in-out infinite}@keyframes p{50%{box-shadow:0 0 0 10px var(--air-bg)}}}
 </style></head><body>
 <header><div><h1>{{NAME}}</h1><p>{{MODE}}</p></div><div><button id="pause" type="button" aria-pressed="false">Pause updates</button></div></header>
 <main>
 {{NEED}}
-<section class="now" id="now" data-stamp="{{STAMP}}" data-busy="{{BUSY}}" aria-label="Who works now"><div class="say"><span id="state">As of {{CLOCK}}</span><strong>{{HEAD}}</strong><span class="muted">{{WHO}}</span></div><ol class="relay">{{RELAY}}</ol></section>
-<div class="grid"><div class="col"><section aria-labelledby="v"><h2 id="v">Videos on the way</h2>{{BOARD}}</section><section aria-labelledby="r"><h2 id="r">Results</h2>{{NUMBERS}}</section></div>
+<section class="now" id="now" data-stamp="{{STAMP}}" data-busy="{{BUSY}}" data-said="{{SAID}}" aria-label="Who works now"><div class="say"><span id="state">As of {{CLOCK}}</span><strong>{{HEAD}}</strong><span class="muted">{{WHO}}</span></div><ol class="relay">{{RELAY}}</ol></section>
+<div class="grid"><div class="col"><section aria-labelledby="v"><h2 id="v">Videos on the way</h2>{{BOARD}}</section><section aria-labelledby="t"><h2 id="t">Trending on your topic now, and why</h2>{{TREND}}</section><section aria-labelledby="r"><h2 id="r">Results</h2>{{NUMBERS}}</section></div>
 <div class="col"><section aria-labelledby="w"><h2 id="w">Next 7 days</h2><ul class="week">{{DAYS}}</ul></section><section aria-labelledby="l"><h2 id="l">Just done</h2>{{DONE}}</section></div></div>
 </main>
 <script>
 (function(){var n=document.getElementById('now'),s=document.getElementById('state'),b=document.getElementById('pause'),t=new Date(n.dataset.stamp),off=false;
 try{off=sessionStorage.getItem('pause')==='1'}catch(e){}
-function say(){var m=Math.max(0,Math.round((Date.now()-t)/60000)),on=n.dataset.busy&&m<30;n.classList.toggle('air',!!on);
+function say(){var m=Math.max(0,Math.round((Date.now()-t)/60000)),on=n.dataset.said&&m<30;n.classList.toggle('air',!!on);
 var ago=m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' days ago';
 s.textContent=on?'Working now':n.dataset.busy?'Next in line. Claude last worked '+ago:'Updated '+ago}
 function show(){b.setAttribute('aria-pressed',off);b.textContent=off?'Resume updates':'Pause updates'}
 b.onclick=function(){off=!off;try{sessionStorage.setItem('pause',off?'1':'')}catch(e){}show()};say();show();setInterval(say,30000);
+document.querySelectorAll('details').forEach(function(d){try{d.open=sessionStorage.getItem(d.id)==='1'}catch(e){}d.ontoggle=function(){try{sessionStorage.setItem(d.id,d.open?'1':'')}catch(e){}}});
 // the file is rewritten after every step; reading it again is how the page stays current
 if(location.protocol==='file:'||location.hostname==='localhost')setInterval(function(){if(!off&&!document.hidden)location.reload()},20000);else b.hidden=true})();
 </script></body></html>
@@ -148,7 +169,7 @@ if(location.protocol==='file:'||location.hostname==='localhost')setInterval(func
 
 if __name__ == "__main__":
     if len(sys.argv) != 2: sys.exit(__doc__)
-    from next_step import decide
+    from next_step import clock, decide
     root = Path(sys.argv[1]).expanduser()
     with (root / "tracker.csv").open(encoding="utf-8-sig", newline="") as f: rows = [r for r in csv.DictReader(f) if (r.get("id") or "").strip()]
     channel = (root / "channel.md").read_text(encoding="utf-8"); now = clock(channel); build(root, rows, channel, now, decide(rows, channel, now)); print("Written:", root / "dashboard.html")

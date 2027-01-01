@@ -22,6 +22,7 @@ Pictures stop at "Monthly limit in USD" in channel.md. The starting limit is 0, 
 """
 import base64, csv, datetime as D, hashlib, json, os, re, subprocess, sys, time, urllib.error, urllib.request, wave
 from pathlib import Path
+import toolbox
 
 URL = "https://generativelanguage.googleapis.com/v1beta/interactions"
 VOICE_MODEL, PICTURE_MODEL = "gemini-3.8-flash-tts", "gemini-nano-banana-2.1"
@@ -59,23 +60,19 @@ def free_voice(job, todo, why):
         lang = "pa" if re.search("[\u0a00-\u0a7f]", x["text"]) else "hi" if re.search("[\u0900-\u097f]", x["text"]) else "en-us"; hindi = lang != "en-us"; v = x.get("free_voice") or job.get("free_voice") or ""
         if not v or (v[0] == "h") != bool(hindi): v = "hf_alpha" if hindi else "af_heart"
         lines.append({"text": x["text"], "out": str(out), "voice": v, "lang": lang, "fit": float(x.get("fit") or 0), "speed": float(x.get("speed") or job.get("speed") or 1)})
-    home = Path(os.environ.get("SMS_CACHE") or Path.home() / ".cache" / "social-media-studio"); env = home / "voice"
-    py = env / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
+    home = toolbox.HOME
     try:
-        if not (env / "ready").is_file():
-            print("Getting the free voice ready, once, about 250 MB", flush=True); home.mkdir(parents=True, exist_ok=True)
-            subprocess.run([sys.executable, "-m", "venv", "--clear", env], check=True, capture_output=True)
-            subprocess.run([py, "-m", "pip", "install", "-q", "kokoro-onnx==0.7.0"], check=True, capture_output=True)
-            (env / "ready").touch()
+        py = toolbox.python("voice")
         for name, mark in FREE_FILES.items():
             f = home / name
             if not f.is_file():
+                print(f"Downloading the free voice, once: {name}", flush=True)
                 with urllib.request.urlopen(FREE + name, timeout=600) as r: data = r.read()
                 if hashlib.sha256(data).hexdigest() != mark: sys.exit(f"NO VOICE. {name} is not the expected file, so it was not used.")
                 f.with_name(name + ".part").write_bytes(data); f.with_name(name + ".part").replace(f)
         subprocess.run([py, "-c", SPEAK, *(home / n for n in FREE_FILES)], input=json.dumps(lines), text=True, check=True)
     except (subprocess.CalledProcessError, OSError) as e:
-        sys.exit(f"NO VOICE. {why}, and the free voice did not start here ({str(e)[:160]}). Make the video with captions and give this as the reason under silent.")
+        sys.exit(f"NO VOICE. {why}, and the free voice did not start here ({str(e)[-200:]}). Make the video with captions and give this as the reason under silent.")
     print(f"Done: {len(todo)} new voice file(s) with the free built-in voice ({why}). A person should listen once.")
 
 class Unreachable(Exception): pass

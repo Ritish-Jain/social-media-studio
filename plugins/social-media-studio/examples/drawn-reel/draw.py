@@ -1,7 +1,7 @@
-"""Scenes of the demo reel, drawn in code. pip install skia-python numpy. 
-python3 draw.py render 0   (scenes 0 to 8, then sound.py, then make_reel.py plan.json)
+"""Scenes of the demo reel, drawn in code. Run it with the plugin's own tools, nothing to install:
+python3 <plugin>/scripts/toolbox.py run draw.py render 0   (scenes 0 to 8, then sound.py, then make_reel.py plan.json)
 Copy this file to your working folder, keep the helpers at the top (bg, rays, leaf, face) and write new scenes.
-Then set FONTS to the plugin's fonts folder. caption() draws Latin letters only: Hindi and Punjabi break in it,
+toolbox.py sets FONTS. caption() draws Latin letters only: Hindi and Punjabi break in it,
 so put those words in "texts" in plan.json, where make_reel.py joins the letters correctly."""
 import skia, math, os, subprocess, sys, random
 from pathlib import Path

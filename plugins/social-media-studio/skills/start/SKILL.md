@@ -12,21 +12,22 @@ description: >
 Read `${CLAUDE_PLUGIN_ROOT}/references/ground-rules.md` first. The person may know nothing. Lead, decide, and show results early. A finished first video matters more than a perfect plan.
 
 ## 1. Ask once, then never again
-Ask these on one card, with suggestions to tap, and skip what is already answered. If the person said "do everything" or is not there, choose the missing answers yourself and go on:
+Ask only these three, on one card, with suggestions to tap. Skip what is already answered; if all three are, ask nothing. If the person said "do everything" or is not there, choose the missing answers yourself and go on:
 1. **Topic**, and who it is for. Suggest three narrow ones if they are unsure: "money tips for first-year students" beats "finance".
 2. **Language**: Hindi, Hinglish, Punjabi, English or another.
 3. **Tone**: funny, calm teacher, emotional, suspense, bold, or "you choose".
-4. **Posting**: "Post everything by yourself" (suggested) or "Show me each batch first". Explain in one line that the first means videos go public without being shown, and that they can change it any time by saying so.
 
-Choose everything else and say it in a few plain lines: name, style, length, one video a day, all three platforms, picture budget 0. Everything can be changed later. Write the answers in `channel.md`; the first posting answer, or the same said in their own words, means `Schedule or publish: yes`. Nothing said about posting means it stays on `ask`.
+Choose everything else and say it in a few plain lines: name, style, length, one video a day, all three platforms, picture budget 0. Everything can be changed later. Write the answers in `channel.md`.
+
+Do not ask about posting. `Schedule or publish` stays on `ask`, and you say in one line: "Nothing is posted before you say yes. Say 'post by yourself' if you never want to be asked." Only when they say that in their own words, write `yes`. If they want only ideas, scripts or a plan for now, write `Make videos and captions: no`; the router then stops at a checked plan with dates.
 
 If the topic is for children use `kids-channel` as well. For one story in parts use `story-series`.
 
 ## 2. Prepare the folder
-Use the folder the person connected, otherwise a new one where you are working. Daily runs need the folder on the owner's own computer, so if this session can ask for access to one, ask once and do not wait for it. Run `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/init_channel.py "<folder>/<channel name>"` and fill in `channel.md`, with 3 themes and, if there are any, up to three sentences the owner really wrote or said, so the page sounds like them. Leave similar accounts to the trend-scout. Look at which tools are available (`references/tools.md`) and write the choice in `channel.md` under Tools.
+Use the folder the person connected, otherwise a new one where you are working. Daily runs need the folder on the owner's own computer, so if this session can ask for access to one, ask once and do not wait for it. Run `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/init_channel.py "<folder>/<channel name>"` and fill in `channel.md` (always the time zone as `Area/City`, such as Asia/Kolkata), with 3 themes and, if there are any, up to three sentences the owner really wrote or said, so the page sounds like them. Leave similar accounts to the trend-scout. Look at which tools are available (`references/tools.md`) and write the choice in `channel.md` under Tools.
 
 ## 3. Make the first video before the accounts
-Run the router, which also writes `dashboard.html`. Open that page for the owner or tell them where it is: they can watch the work there. Let the agents make the first video now. Show it with one line. Do not wait for an opinion unless the owner chose to see each batch. If they say what feels wrong, fix that and write it into `channel.md`.
+Follow `autopilot` from here. **Do not pick the first idea yourself**, not even an easy one: the router calls the trend-scout first and refuses a script that does not rest on current trends. Open `dashboard.html` for the owner, or tell them where it is: they can watch the work there. Let the agents make the first video now. Show it with one line. Do not wait for an opinion unless the owner chose to see each batch. If they say what feels wrong, fix that and write it into `channel.md`.
 
 ## 4. Accounts
 Check whether the channel's name is still free as a handle and keep 3 spare ones. Prepare a profile picture, a cover and a short bio that says who it is for and what comes when. The person does these, one step at a time:

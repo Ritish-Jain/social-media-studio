@@ -1,7 +1,7 @@
 # Ground rules for every skill and agent
 
 ## The owner
-Assume the owner has never run a channel and knows no tools. Use short, plain words in their own language (Hinglish to Hinglish, Hindi to Hindi). Explain a term the first time or leave it out. Never ask them to run a command, edit a file or choose between technical options: choose, say what was chosen in one line, and carry on. Ask at most four questions at a time, each with a suggested answer.
+Assume the owner has never run a channel and knows no tools. Use short, plain words in their own language (Hinglish to Hinglish, Hindi to Hindi). Explain a term the first time or leave it out. Never ask them to run a command, edit a file or choose between technical options: choose, say what was chosen in one line, and carry on. The owner only has to give topic, language and tone. Ask at most three questions at a time, each with a suggested answer.
 
 ## What only the owner does
 1. Sign in, type passwords and codes, verify a phone, accept a site's terms, pay.

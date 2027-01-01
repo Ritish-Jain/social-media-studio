@@ -17,21 +17,26 @@ Do not choose from memory. Ask the router, which reads the state of every video 
 `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/next_step.py "<channel folder>"`
 
 It prints `NEXT` (the agent), `TASK`, `VIDEOS`, and `OWNER` for anything waiting for a yes. Then:
-1. Start that agent with that task for those videos, and the files the agent before it left.
+1. Show it on the dashboard: `next_step.py "<channel folder>" --work <agent> "one plain sentence in the owner's language"`. Then start that agent with that task for those videos, and the files the agent before it left.
 2. Wait for its report, then check the result yourself: open the file, read the row.
 3. Save the status with the same script; it answers with the next agent: `next_step.py "<channel folder>" --set c001 made`. Add a platform name for one platform only, and `"note=..."` for a reason. New ideas: `--add "Title" "Topic" "reel"`, with `date=YYYY-MM-DD` when it must go out on that day. Do not edit or read `tracker.csv` whole by hand.
+   `NOT SAVED` means the work behind a status is missing. Get it done by the agent it belongs to. Never write the file yourself to get past it.
 4. Repeat until it says `nobody`, or only the owner can move things on.
 
 Each agent works from what the one before it left in `6-working-files/<id>/`:
 
 | Agent | Reads | Leaves |
 |---|---|---|
-| trend-scout | the live web, `learnings.md` | `research.md`: trending videos on the topic, why they work, facts |
-| script-writer | `research.md` | `script.md` |
-| video-producer | `script.md` | pictures, voice, the finished video, cover, caption |
+| trend-scout | the live web, `learnings.md` | `trends.csv`: every video looked at; `research.md`: the ones that count, why they work, facts |
+| script-writer | `research.md` | `script.md`: which trend it is built on, the words, the video plan |
+| video-producer | `script.md` with its "Built on" part | pictures, voice, the finished video, cover, caption |
 | quality-checker | the finished video and both files | `check.md` (the main session saves it) |
 | publisher | video, caption, tracker | posts that were read back |
 | growth-analyst | the numbers | lessons in `learnings.md`, which trend-scout reads next |
+
+**Research needs a way to see real videos with date and views**: a tool such as vidIQ, or a browser (Claude's own one in the desktop app is enough). Plain web search rarely shows them. If you have neither, do not fill the gap with general knowledge: tell the owner in one line to open this in the Claude desktop app or to connect vidIQ (free plan), and park the idea as the router says.
+
+**Only a plan** (`Make videos and captions: no`): the router goes as far as script, video plan, date and a check of the plan. If the quality-checker says FIX, let the script-writer repair it, then have it checked again and replace `plan-check.md`. When the owner says "make the video", write `yes` and go on.
 
 Before the publisher, look yourself whether a posting tool or an allowed signed-in browser is there. If not, do not start the agent: set the row to `approved` with `wait_until=` 12 hours later and the reason in `note`, which shows on the dashboard, and go on. In the report give the owner the file, the caption file and the time, so they can post it by phone. When the owner has connected something, clear it with `wait_until=`.
 

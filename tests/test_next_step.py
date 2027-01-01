@@ -11,6 +11,8 @@ FULL = [R("scheduled", id=f"s{d}", date=f"2027-01-0{d}", time="9:00") for d in (
 
 assert who([]) == "trend-scout"
 assert who([R("idea")]) == "script-writer"
+assert decide([R("idea")], ASK, NOW, {"c1"})[0] == "trend-scout"                      # no proof, no script
+a, _, _, o = decide([R("idea", wait_until="2027-01-02 12:00", note="no browser")], ASK, NOW); assert a == "nobody" and "no browser" in o[0][0]
 assert who([R("script"), R("idea", id="c2")], YES) == "video-producer"
 assert who([R("made")]) == "quality-checker"
 DAY = {"date": "2027-01-02", "time": "9:00"}
@@ -66,11 +68,32 @@ with tempfile.TemporaryDirectory() as t:
     assert run(S / "init_channel.py", c).returncode == 0
     assert "trend-scout" in run(n, c).stdout
     assert "c001" in run(n, c, "--add", "तुलसी, <script>alert(1)</script>", "Plants").stdout and "c002" in run(n, c, "--add", "Two", "Plants").stdout
+    # no status without the work behind it
+    work = c / "6-working-files/c001"; today = D.date.today(); ago = lambda d: (today - D.timedelta(d)).isoformat()
+    assert "trend-scout" in run(n, c).stdout and "script.md is missing" in run(n, c, "--set", "c001", "script").stderr
+    link = lambda i: f"https://www.youtube.com/shorts/abcdefghij{i}"
+    def trends(*rows): (c / "trends.csv").write_text("link,channel,platform,title,posted,read_on,views,usual_views,length_s,first_picture,first_words,reason,why\n" + "".join(f"{link(i)},Ch{i},youtube,T{i},{ago(age)},{ago(0)},{v},{u},20,a,b,{why},because\n" for i, age, v, u, why in rows), encoding="utf-8")
+    (work / "script.md").write_text("no link"); (work / "research.md").write_text("\n".join(link(i) for i in (1, 2, 3)))
+    for bad in ([(1, 5, 90000, 9000, "x"), (2, 5, 90000, 9000, "x")], [(1, 5, 90000, 9000, "x"), (2, 5, 90000, 9000, "x"), (3, 45, 90000, 9000, "x")],                # two channels; one too old
+                [(1, 5, 90000, 9000, "x"), (2, 5, 90000, 9000, "x"), (3, 5, 90000, 60000, "x")], [(1, 5, 90000, 9000, "x"), (2, 5, 90000, 9000, "x"), (3, 5, 90000, 9000, "y")]):      # an ordinary video; no shared reason
+        trends(*bad); assert "NOT SAVED" in run(n, c, "--set", "c001", "script").stderr, bad
+    trends(*[(i, 5, 90000, 9000, "x") for i in (1, 2, 3)]); assert "Built on" in run(n, c, "--set", "c001", "script").stderr
+    (work / "script.md").write_text(f"Built on <https://youtu.be/abcdefghij1?si=q>"); assert "script-writer" in run(n, c).stdout
     assert "VIDEOS: c001\n" in run(n, c, "--set", "c001", "script").stdout
+    assert "NOT SAVED" in run(n, c, "--set", "c001", "made").stderr and "NOT SAVED" in run(n, c, "--set", "c001", "checked").stderr
+    assert "Shown" in run(n, c, "--work", "video-producer", "Drawing <b>scene</b> 2").stdout; page = (c / "dashboard.html").read_text(encoding="utf-8")
+    assert "Drawing &lt;b&gt;scene" in page and "10 times its usual" in page and "3 videos looked at, 3 counted" in page
+    # only a plan: a date, a check of the plan, then the owner
+    ch = (c / "channel.md").read_text(encoding="utf-8"); (c / "channel.md").write_text(ch.replace("captions: yes", "captions: no"), encoding="utf-8")
+    assert "give the plan a date" in run(n, c).stdout and "check the plan" in run(n, c, "--set", "c001", "script", "date=2099-01-01", "time=19:00").stdout
+    (work / "plan-check.md").write_text("POST"); o = run(n, c).stdout; assert "NEXT: nobody" in o and "make the video" in o
+    (c / "channel.md").write_text(ch, encoding="utf-8"); assert "video-producer" in run(n, c).stdout
+    (c / "1-coming/c001 - Tulsi.mp4").write_text("x"); (work / "check.md").write_text("POST")
+    assert run(sys.executable and S / "dashboard.py", c).returncode == 0
     r = run(n, c, "--set", "c001", "checked"); assert "NEXT: nobody" in r.stdout and "OWNER: c001" in r.stdout and "dashboard not written" not in r.stdout
     page = (c / "dashboard.html").read_text(encoding="utf-8")
     assert "तुलसी" in page and "<script>alert" not in page and "{{" not in page and "Needs you" in page
-    assert "c003" in run(n, c, "--add", "Moon night", "Sky", "reel", "date=2099-01-22").stdout and (c / "tracker.csv").read_text(encoding="utf-8").count("2099-01-22") == 3
+    assert "c003" in run(n, c, "--add", "Moon night", "Sky", "reel", "date=2099-01-22", "source=owner").stdout and (c / "tracker.csv").read_text(encoding="utf-8").count("2099-01-22") == 3
     assert run(n, c, "--add", "x", "y", "dat=1").returncode != 0
     run(n, c, "--add", "Slides", "Sky", "carousel"); assert "Slides,Sky,carousel,youtube" not in (c / "tracker.csv").read_text(encoding="utf-8")
     (c / "1-coming/c001 - Tulsi.txt").write_text("caption"); run(n, c, "--set", "c001", "checked"); assert "1-coming/c001 - Tulsi.txt" in (c / "tracker.csv").read_text(encoding="utf-8")

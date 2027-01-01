@@ -4,7 +4,7 @@ Look first at what is connected and installed. Choose the simplest free route th
 
 | Job | First choice | Free fallback |
 |---|---|---|
-| Trend research | The vidIQ connector (free plan with credits): outliers, trending videos, keywords, transcripts, comments | Web search, public YouTube pages, the owner's browser |
+| Trend research | The vidIQ connector (free plan with credits): outliers, trending videos, keywords, transcripts, comments | A browser on public YouTube pages (Claude's own one in the desktop app is enough). Web search alone rarely shows dates and views |
 | Ideas, scripts, captions | Claude | |
 | Pictures | `scripts/media.py picture` with the owner's Gemini key, about 0.034 USD each, 6 to 9 a reel; or a connected picture tool | A picture tool in the owner's browser, then scenes drawn in code |
 | Moving shots | The video tool in the owner's plan (Google Flow or Veo, Runway, Kling) | Slow zoom on pictures; make_reel.py does this |
@@ -28,4 +28,4 @@ If no browser, picture tool or voice tool can be reached, still make everything 
 - **Refusals:** use plainer words once. If the tool still refuses, change the scene. Do not try to trick it.
 
 ## Running the scripts
-They sit in the plugin's `scripts` folder, beside this `references` folder. Use the real path you read this file from. Run each without arguments for help. They need Python 3; the video ones need ffmpeg. Use a font that has the letters of the language, and look at one frame to confirm.
+They sit in the plugin's `scripts` folder, beside this `references` folder. Use the real path you read this file from. Run each without arguments for help. They need Python 3. `toolbox.py` gets the rest (ffmpeg with captions, the voice, skia for drawing) into a private folder; never ask the owner to install anything, and never `pip install` into the computer's own Python. Use a font that has the letters of the language, and look at one frame to confirm.

@@ -1,0 +1,96 @@
+#!/usr/bin/env python3
+"""Decide whether an idea rests on videos that are trending now. next_step.py asks this before a script may be written.
+  python3 trends.py "<channel folder>"         which videos in trends.csv count, which do not and why, and the reasons they share
+  python3 trends.py "<channel folder>" c001    the same for one idea: does its research.md hold?
+
+trends.csv in the channel folder has one row per video that was looked at, also those that failed:
+link, channel, platform, title, posted (YYYY-MM-DD), read_on (YYYY-MM-DD), views, usual_views, length_s, first_picture, first_words, reason, why
+reason = a short tag, written the same way for every video that shares it. why = one sentence on what made people watch.
+"""
+import csv, datetime as D, json, re, sys, urllib.error, urllib.parse, urllib.request
+from pathlib import Path
+
+COLUMNS = ["link", "channel", "platform", "title", "posted", "read_on", "views", "usual_views", "length_s", "first_picture", "first_words", "reason", "why"]
+MAX_AGE, MAX_READ, MIN_TIMES, MIN_VIEWS, MIN_CHANNELS = 30, 7, 5, 10_000, 3
+FREE = {"story", "carousel", "picture", "series"}            # these do not start from a trend
+
+def num(x):
+    try: return float((x or "").replace(",", "").strip())
+    except ValueError: return 0.0
+
+def day(x):
+    try: return D.date.fromisoformat((x or "").strip()[:10])
+    except ValueError: return None
+
+def key(link):
+    """The video itself, however the link is written."""
+    m = re.search(r"(?:youtu\.be/|youtube\.com/(?:shorts/|watch\?(?:[^\s)]*&)?v=|embed/))([\w-]{11})", link or "")
+    if m: return "yt:" + m[1]
+    m = re.search(r"instagram\.com/(?:[\w.]+/)?(?:reels?|p)/([\w-]+)", link or "")
+    if m: return "ig:" + m[1]
+    m = re.search(r"facebook\.com/(?:reel/|watch/?\?v=|[\w.]+/videos/)(\d+)", link or "")
+    return "fb:" + m[1] if m else None
+
+def fault(r, today):
+    """Why this video does not count, or nothing."""
+    p, seen, v, u = day(r.get("posted")), day(r.get("read_on")), num(r.get("views")), num(r.get("usual_views"))
+    if not key(r.get("link")): return "no link to one video"
+    if not p or not seen: return "no clear date"
+    if p > today or seen > today: return "date in the future"
+    if (today - p).days > MAX_AGE: return f"{(today - p).days} days old, more than {MAX_AGE}"
+    if (today - seen).days > MAX_READ: return f"numbers were read {(today - seen).days} days ago, read them again"
+    if not v or not u: return "views or the channel's usual views are missing"
+    if v < MIN_VIEWS: return f"only {v:,.0f} views"
+    if v < MIN_TIMES * u: return f"{v / u:.1f} times the usual, less than {MIN_TIMES}"
+    if not (r.get("reason") or "").strip() or not (r.get("why") or "").strip(): return "no reason written"
+
+def load(root):
+    f = Path(root) / "trends.csv"
+    if not f.is_file(): return []
+    with f.open(encoding="utf-8-sig", newline="") as fh: return [r for r in csv.DictReader(fh) if (r.get("link") or "").strip()]
+
+def good(root, today):
+    out = {}
+    for r in load(root):
+        if fault(r, today): out.pop(key(r["link"]), None)      # the newest row about a video wins
+        else: out[key(r["link"])] = r
+    return list(out.values())
+
+def problem(root, vid, today):
+    """What is missing before this idea may become a script, or nothing."""
+    f = Path(root) / "6-working-files" / vid / "research.md"
+    if not f.is_file(): return f"6-working-files/{vid}/research.md is missing"
+    text = f.read_text(encoding="utf-8", errors="replace"); named = {key(x) for x in re.findall(r"https?://[^\s)>\]|]+", text)}
+    by = {}
+    for r in good(root, today):
+        if key(r["link"]) in named: by.setdefault(r["reason"].strip().lower(), set()).add((r.get("channel") or "").strip().lower())
+    if max(map(len, by.values()), default=0) < MIN_CHANNELS:
+        return f"research.md must link videos from {MIN_CHANNELS} channels that count in trends.csv and share one reason (now: {', '.join(f'{k} {len(v)}' for k, v in by.items()) or 'none'})"
+
+def exists(link):
+    """Ask YouTube's public oEmbed service whether the video is real. None = could not ask."""
+    if not (key(link) or "").startswith("yt:"): return None
+    url = "https://www.youtube.com/oembed?" + urllib.parse.urlencode({"format": "json", "url": "https://www.youtube.com/watch?v=" + key(link)[3:]})
+    try:
+        with urllib.request.urlopen(url, timeout=10) as r: return json.load(r).get("author_name") or ""
+    except urllib.error.HTTPError as e: return False if e.code in (400, 404) else None
+    except (OSError, ValueError): return None
+
+def main():
+    if len(sys.argv) not in (2, 3): sys.exit(__doc__)
+    from next_step import clock
+    root = Path(sys.argv[1]).expanduser(); c = root / "channel.md"; today = clock(c.read_text(encoding="utf-8") if c.is_file() else "").date()
+    if len(sys.argv) == 3:
+        p = problem(root, sys.argv[2], today); print(f"NOT PROVEN: {p}" if p else f"PROVEN: {sys.argv[2]} rests on videos that are trending now"); sys.exit(1 if p else 0)
+    rows = load(root); by = {}
+    if not rows: sys.exit("trends.csv is empty")
+    for r in rows:
+        f = fault(r, today); real = None if f else exists(r["link"])
+        if real is False: f = "YouTube does not know this video"
+        print(f"{'NO ' if f else 'YES'} {r.get('channel')}: {r.get('title')}" + (f"  ({f})" if f else f"  {num(r['views']):,.0f} views, {num(r['views']) / num(r['usual_views']):.0f} times the usual, {(today - day(r['posted'])).days} days old"))
+        if real and real.strip().lower() != (r.get("channel") or "").strip().lower(): print(f"    check the channel: YouTube calls it {real}")
+        if not f: by.setdefault(r["reason"].strip().lower(), set()).add(r["channel"].strip().lower())
+    for k, v in sorted(by.items(), key=lambda x: -len(x[1])): print(f"REASON {k}: {len(v)} channel(s), " + ("proven" if len(v) >= MIN_CHANNELS else "a guess"))
+
+if __name__ == "__main__":
+    main()

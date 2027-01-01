@@ -4,12 +4,17 @@ Usage:
   python3 next_step.py "<channel folder>"                                   who works next
   python3 next_step.py "<channel folder>" --add "Title" "Topic" "Format" [date=YYYY-MM-DD]   new idea, one row per platform; prints its id
   python3 next_step.py "<channel folder>" --set c001 made [platform] [column=value ...]   save a status, then who works next
+  python3 next_step.py "<channel folder>" --work trend-scout "Looking at 5 channels"      say on the dashboard what is happening right now
+
+A status is refused while its file is missing: script needs script.md and research that trends.py accepts, made needs the
+finished file in 1-coming, checked needs check.md. An idea the owner asked for is added with source=owner and needs no trend.
 
 Status of a row in tracker.csv, in order:
 idea, script, made, checked, approved, posting, scheduled, live.   Also: fix, stopped.
 """
-import csv, datetime as D, re, sys
+import csv, datetime as D, json, re, sys
 from pathlib import Path
+import trends
 
 KNOWN = {"idea", "script", "made", "checked", "approved", "posting", "scheduled", "live", "fix", "stopped"}
 DAYS_AHEAD = 3
@@ -49,7 +54,24 @@ def when(text):
 def slot(r):
     return when(f"{(r.get('date') or '').strip()} {(r.get('time') or '').strip().zfill(5)}")
 
-def decide(rows, channel, now):
+def proof(r):
+    """Does this video have to rest on current trends?"""
+    return (r.get("source") or "").strip().lower() != "owner" and (r.get("format") or "").strip().lower() not in trends.FREE
+
+def missing(root, r, status, today):
+    """What has to exist before this status is true, or nothing."""
+    vid = r["id"].strip(); work = root / "6-working-files" / vid
+    if status == "script":
+        if not (work / "script.md").is_file(): return f"6-working-files/{vid}/script.md is missing"
+        if proof(r):
+            p = trends.problem(root, vid, today)
+            if p: return p
+            text = (work / "script.md").read_text(encoding="utf-8", errors="replace"); links = {trends.key(x) for x in re.findall(r"https?://[^\s)>\]|]+", text)}
+            if not links & {trends.key(x["link"]) for x in trends.good(root, today)}: return "script.md has no 'Built on' part that links a trending video from research.md"
+    if status == "made" and not any(p.suffix.lower() in (".mp4", ".mov", ".png", ".jpg", ".jpeg") for p in (root / "1-coming").glob(f"{vid} *")): return f"no finished file in 1-coming begins with '{vid} '"
+    if status == "checked" and not (work / "check.md").is_file(): return f"6-working-files/{vid}/check.md is missing: the quality-checker has not reported"
+
+def decide(rows, channel, now, unproven=(), reviewed=()):
     """Return (agent, task, ids, waiting for the owner)."""
     G = lambda r, k: (r.get(k) or "").strip().lower()
     standing = bool(re.search(r"^- *Schedule or publish: *yes\b", channel, re.I | re.M))
@@ -66,6 +88,12 @@ def decide(rows, channel, now):
     if stuck and not standing: owner.append(("failed the check three times, needs a decision", names(stuck)))
     if has("checked") and not standing: owner.append(("ready, needs a yes to be posted", names(has("checked"))))
     odd = [r for r in rows if G(r, "status") not in KNOWN]
+    plans = bool(re.search(r"^- *Make videos and captions: *no\b", channel, re.I | re.M)); script = has("script")
+    idea = [r for r in has("idea") if r["id"].strip() not in unproven]; open_idea = [r for r in has("idea") if r["id"].strip() in unproven]
+    parked = [r for r in rows if r not in free and G(r, "status") == "idea" and G(r, "note")]
+    if plans:
+        done = [r for r in script if r["id"].strip() in reviewed and slot(r)]
+        if done: owner.append(("plan is ready and checked. Say 'make the video' to go on", names(done)))
     label = [r for r in has("live") if G(r, "realistic_ai") == "yes" and G(r, "ai_label") != "yes"]
     late = [r for r in has("scheduled") if slot(r) and slot(r) < now]
     fixes = [r for r in has("fix") if tries(r) < MAX_TRIES]
@@ -73,7 +101,7 @@ def decide(rows, channel, now):
     noslot = [r for r in ready if not slot(r)]
     day = lambda r: slot(r) or (when(r.get("date")) and when(r.get("date")) + D.timedelta(days=1))      # a date without a time counts until midnight
     missed = [r for r in free if G(r, "status") in ("idea", "script", "made", "fix", "checked", "approved") and day(r) and day(r) < now]
-    held = [r for r in rows if r not in free and G(r, "status") == "approved" and G(r, "note")]
+    held = [r for r in rows if r not in free and G(r, "status") in ("idea", "approved") and G(r, "note")]
     for note in sorted({r["note"].strip() for r in held}): owner.append((f"waiting: {note.rstrip(chr(46))}", names([r for r in held if r["note"].strip() == note])))
     live = [r for r in rows if G(r, "status") == "live"]
     read = max((t for t in (when(r.get("read_at")) for r in live) if t), default=None)
@@ -89,16 +117,19 @@ def decide(rows, channel, now):
         ("main session", "give each a date and time with the schedule-posts skill: --set <id> <same status> date=YYYY-MM-DD time=HH:MM", noslot),
         ("publisher", "posting before each upload, scheduled after reading it back", ready),
         ("quality-checker", "check it, then checked or fix", has("made")),
-        ("video-producer", "make the video from script.md, then made", has("script")),
-        ("script-writer", "write the script from research.md (a series: series-plan.md), then script", has("idea")),
+        ("main session", "give the plan a date and time with the schedule-posts skill: --set <id> script date=YYYY-MM-DD time=HH:MM", [r for r in script if not slot(r)] if plans else []),
+        ("quality-checker", "check the plan (script.md against research.md), save its report as plan-check.md, then run the router again", [r for r in script if r["id"].strip() not in reviewed] if plans else []),
+        ("video-producer", "make the video from script.md, then made", [] if plans else script),
+        ("script-writer", "write the script from research.md (a series: series-plan.md), then script", idea),
+        ("trend-scout", "these ideas have no proof yet: find videos that are trending now, fill trends.csv and research.md until trends.py says PROVEN. If that is impossible: --set <id> idea wait_until=<tomorrow> \"note=<what is missing>\"", open_idea),
     ):
         if rs: return agent, task, names(rs), owner
     if live and (read is None or now - read >= D.timedelta(hours=20)):
         return "growth-analyst", "daily review, and name one change to test", [], owner
-    if len(ahead) < DAYS_AHEAD and not (first_one and owner):
+    if len(ahead) < DAYS_AHEAD and not (first_one and owner) and not parked:
         # videos that are not out yet count as stock, so new work does not pile up
         stock = len(names([r for r in rows if G(r, "status") in ("idea", "script", "made", "checked", "fix", "approved")]))
-        if len(ahead) + stock < DAYS_AHEAD: return "trend-scout", f"only {len(ahead)} day(s) planned: find what is trending on the topic now, save research.md for 3 to 5 ideas, add them with --add", [], owner
+        if len(ahead) + stock < DAYS_AHEAD: return "trend-scout", f"only {len(ahead)} day(s) planned: find what is trending on the topic now, fill trends.csv, add 3 to 5 ideas with --add, save a research.md for each", [], owner
     return "nobody", "nothing to do now", [], owner
 
 def log(root, now, *row):
@@ -107,13 +138,19 @@ def log(root, now, *row):
 
 def main():
     a = sys.argv[1:]
-    if not a or (len(a) > 1 and (a[1] not in ("--add", "--set") or len(a) < 4)): sys.exit(__doc__)
+    if not a or (len(a) > 1 and (a[1] not in ("--add", "--set", "--work") or len(a) < 4)): sys.exit(__doc__)
     root = Path(a[0]).expanduser(); t = root / "tracker.csv"; c = root / "channel.md"
     if not t.is_file() or not c.is_file():
         print("NEXT: start skill\nTASK: this folder is not a channel yet"); return
     with t.open(encoding="utf-8-sig", newline="") as fh: rd = csv.DictReader(fh); rows = [r for r in rd if (r.get("id") or "").strip()]; fields = list(rd.fieldnames or [])
-    fields += [x for x in ("tries", "wait_until", "note") if x not in fields]; channel = c.read_text(encoding="utf-8"); now = clock(channel)
+    fields += [x for x in ("tries", "wait_until", "source", "note") if x not in fields]; channel = c.read_text(encoding="utf-8"); now = clock(channel)
+    live = root / "6-working-files" / "now.json"
+    if a[1:2] == ["--work"]: live.parent.mkdir(parents=True, exist_ok=True); live.write_text(json.dumps({"agent": a[2], "text": a[3][:200], "at": f"{now:%Y-%m-%d %H:%M}"}, ensure_ascii=False), encoding="utf-8"); log(root, now, "", "work", a[2], a[3][:200])
     if a[1:2] == ["--set"]:
+        for r in rows:
+            gap = missing(root, r, a[3], now.date()) if r["id"].strip() == a[2] and (r.get("status") or "").strip() != a[3] else None
+            if gap: sys.exit(f"NOT SAVED: {a[2]} is not '{a[3]}' yet. {gap}")
+        live.unlink(missing_ok=True)
         change(rows, fields, a[2], a[3], a[4:]); cap = next(iter(sorted((root / "1-coming").glob(f"{a[2]} - *.txt"))), None)
         for r in rows:
             if cap and "caption_file" in fields and r["id"].strip() == a[2] and not (r.get("caption_file") or "").strip(): r["caption_file"] = f"1-coming/{cap.name}"
@@ -125,10 +162,12 @@ def main():
         new = [{"id": vid, "title": a[2], "topic": a[3], "format": next((x for x in a[4:] if "=" not in x), "reel"), "platform": p} for p in pl]
         change(new, fields, vid, "idea", [x for x in a[4:] if "=" in x]); rows += new
         save(t, fields, rows); (root / "6-working-files" / vid).mkdir(parents=True, exist_ok=True); print(f"ADDED: {vid}, files go in 6-working-files/{vid}"); log(root, now, vid, "idea")
-    agent, task, ids, owner = decide(rows, channel, now)
+    ids = {r["id"].strip() for r in rows if (r.get("status") or "").strip() == "idea" and proof(r)}
+    agent, task, ids, owner = decide(rows, channel, now, {i for i in ids if trends.problem(root, i, now.date())}, {p.parent.name for p in (root / "6-working-files").glob("*/plan-check.md")})
     try:
         import dashboard; dashboard.build(root, rows, channel, now, (agent, task, ids, owner))
     except Exception as e: print(f"(dashboard not written: {e})")      # the page must never stop the work
+    if a[1:2] == ["--work"]: print("Shown on the dashboard"); return
     print(f"NEXT: {agent}\nTASK: {task}" + (f"\nVIDEOS: {', '.join(ids)}" if ids else ""))
     for why, who in owner: print(f"OWNER: {', '.join(who)}: {why}")
 

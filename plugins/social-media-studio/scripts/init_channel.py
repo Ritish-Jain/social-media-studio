@@ -4,12 +4,13 @@ Usage: python3 init_channel.py "/path/to/My Channel"
 """
 import csv, sys
 from pathlib import Path
+from trends import COLUMNS as TRENDS
 
 FOLDERS = ["1-coming", "2-posted", "3-characters", "4-audio/voices", "4-audio/music",
            "5-pictures-and-clips", "6-working-files", "private", "team"]
 COLUMNS = ["id", "title", "topic", "format", "platform", "date", "time", "status", "caption_file",
            "realistic_ai", "ai_label", "length_s", "views", "viewers", "watch_pct", "stayed_pct",
-           "likes", "comments", "saves", "shares", "follows", "read_at", "tries", "wait_until", "note"]
+           "likes", "comments", "saves", "shares", "follows", "read_at", "tries", "wait_until", "source", "note"]
 
 CHANNEL = """# Channel
 
@@ -38,7 +39,7 @@ CHANNEL = """# Channel
 - Most uploads in one go: 5
 
 ## Permission (what may be done without asking each time)
-- Make videos and captions: yes
+- Make videos and captions: yes      (no = only plans: research, script, video plan, dates, and a check of the plan)
 - Schedule or publish: ask      (yes = everything on the channel's topic goes out by itself)
 - Use my own browser on Facebook and Instagram: ask
 - Reply to comments: ask
@@ -71,11 +72,12 @@ def main():
             p.write_text(text, encoding="utf-8"); made.append(name)
     g = root / ".gitignore"
     if not g.exists(): g.write_text("private/\n")          # keys never leave this folder
-    t = root / "tracker.csv"
-    if not t.exists():
-        with t.open("w", newline="", encoding="utf-8") as fh:
-            csv.writer(fh).writerow(COLUMNS)
-        made.append("tracker.csv")
+    for name, columns in (("tracker.csv", COLUMNS), ("trends.csv", TRENDS)):
+        t = root / name
+        if not t.exists():
+            with t.open("w", newline="", encoding="utf-8") as fh:
+                csv.writer(fh).writerow(columns)
+            made.append(name)
     print("Folder ready:", root)
     print("New files:", ", ".join(made) or "none, everything was already there")
 

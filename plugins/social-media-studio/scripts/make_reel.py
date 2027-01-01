@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build a finished video from pictures, clips, voice lines and music. Needs ffmpeg with libass.
+"""Build a finished video from pictures, clips, voice lines and music. toolbox.py finds or fetches ffmpeg.
 
 Usage: python3 make_reel.py plan.json
 
@@ -28,27 +28,23 @@ With no voice, give "duration" in seconds; each text then stays whole, up to 8 w
 """
 import json, os, re, shutil, subprocess, sys, tempfile
 from pathlib import Path
+from toolbox import ffmpeg, probe
 
 IMG = {".png", ".jpg", ".jpeg", ".webp", ".bmp"}
 
 def run(cmd):
-    r = subprocess.run([str(c) for c in cmd], capture_output=True, text=True)
+    r = subprocess.run([ffmpeg(), *(str(c) for c in cmd[1:])], capture_output=True, text=True, errors="replace")
     if r.returncode:
         sys.exit("ffmpeg stopped:\n" + r.stderr[-1500:])
     return r.stderr
 
 def seconds(f):
-    r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(f)],
-                       capture_output=True, text=True)
-    try:
-        return float(r.stdout.strip())
-    except ValueError:
-        sys.exit(f"Cannot read the length of {f}")
+    d = probe(f)["seconds"]
+    if d is None: sys.exit(f"Cannot read the length of {f}")
+    return d
 
 def has_audio(f):
-    r = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "a", "-show_entries", "stream=index", "-of", "csv=p=0", str(f)],
-                       capture_output=True, text=True)
-    return bool(r.stdout.strip())
+    return probe(f)["sound"]
 
 SPEECH = "highpass=f=300,highpass=f=300,lowpass=f=4000"          # the part of the sound in which words are understood, and what a phone plays
 
@@ -120,8 +116,6 @@ def captions(plan, timed, total, path):
 def main():
     if len(sys.argv) != 2:
         sys.exit(__doc__)
-    if not shutil.which("ffmpeg"):
-        sys.exit("ffmpeg is not installed")
     pf = Path(sys.argv[1]).resolve(); plan = json.loads(pf.read_text(encoding="utf-8")); base = pf.parent
     plan.setdefault("size", [1080, 1920]); fps = int(plan.get("fps", 30)); w, h = plan["size"]
     P = lambda s: (base / s).resolve()
