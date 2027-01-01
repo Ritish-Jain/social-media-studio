@@ -6,9 +6,13 @@
 
 It studies what is trending on your topic, writes, makes the video, checks it, posts it on Instagram, Facebook and YouTube, reads the numbers, and makes the next one better.
 
-<img src="docs/demo.gif" alt="A cartoon money plant shouting that it is drowning because it gets too much water, with Hinglish captions" width="270">
+<table><tr>
+<td align="center"><img src="docs/demo-moon.gif" alt="A cartoon Moon with a crown boasts that he is the biggest of 2027, then laughs at a small dot that says: I am not a star. Hindi captions" width="230"><br><sub>Space facts, Hindi<br><a href="docs/demo-moon.mp4">watch with sound</a></sub></td>
+<td align="center"><img src="docs/demo.gif" alt="A cartoon money plant shouting that it is drowning because it gets too much water, with Hinglish captions" width="230"><br><sub>Home gardening, Hinglish<br><a href="docs/demo.mp4">watch with sound</a></sub></td>
+<td align="center"><img src="docs/demo-sparrow.gif" alt="A cartoon sparrow guards a pile of grain from a hungry blue bird, with a Hindi rhyme as captions" width="230"><br><sub>Kids rhyme, Hindi<br><a href="docs/demo-sparrow.mp4">watch with sound</a></sub></td>
+</tr></table>
 
-*Made by Claude with this plugin from one line: "mera channel bana do, ghar pe gardening sikhana hai, sab khud karo". No picture tool, no voice tool, no editing by hand. The quality check sent the first versions back. [Watch it with music and effects](docs/demo.mp4)*
+*Each one started from a short description. Claude drew everything in code with this plugin: no picture tool, no voice tool, no editing by hand.*
 
 ![Claude plugin](https://img.shields.io/badge/Claude-plugin-d97757) ![Licence MIT](https://img.shields.io/badge/licence-MIT-22c55e) ![Languages](https://img.shields.io/badge/captions-Hindi_·_Punjabi_·_English-0ea5e9) ![Tests](https://github.com/Ritish-Jain/social-media-studio/actions/workflows/test.yml/badge.svg)
 
@@ -48,6 +52,18 @@ flowchart LR
 - **It survives interruptions.** Every video's state is on disk. Stop Claude halfway and it carries on, without posting twice.
 - **It is honest about numbers.** Small samples are called hints.
 
+### One real run
+
+On 1 January 2027 the agents ran a test channel about space, in Hindi:
+
+1. The **scout** looked at live YouTube and found a Short with 313,000 views on a channel whose usual was about 13,000. Three channels shared the same reason: a sight you can see yourself, on a named night.
+2. The **writer** turned that reason into a new story about the supermoon of 22 January, checked the facts with NASA and worked out where Jupiter will stand over India.
+3. The **producer** drew a 30 second reel.
+4. The **checker** sent it back with three faults. One was a light beam that stopped before it reached Earth. The repaired version passed.
+5. The **publisher** found no connected account, so it posted nothing, kept the reel ready and wrote the reason on the dashboard.
+
+The result is the first video at the top of this page.
+
 ## Watch the work
 
 Every channel folder has a `dashboard.html`. Open it and see who is working, where every video stands, what goes out this week, what the results are, and whether anything needs you. It refreshes itself, works offline, and sends nothing anywhere.
@@ -80,9 +96,25 @@ Every channel folder has a `dashboard.html`. Open it and see who is working, whe
 
 In the Claude app, voice and pictures also need one setting: **Settings > Capabilities > Use the internet while making files > Allowed websites > Manage**, then add `generativelanguage.googleapis.com` and start a new chat. Claude's Free plan does not offer it. Claude Code on your own computer does not need it.
 
-Nothing in this table is required to make videos. Without it Claude draws the scenes itself, as in the demo. Videos are built with Python 3 and ffmpeg. Agents need Claude Code or the Claude app where it offers agents; in a plain chat Claude does the steps one after another.
+Nothing in this table is required to make videos. Without it Claude draws the scenes itself, as in the videos above. Videos are built with Python 3 and ffmpeg. Agents need Claude Code or the Claude app where it offers agents; in a plain chat Claude does the steps one after another.
 
 Prices and plans were read on 1 January 2027.
+
+## What is tested, and what is not
+
+| Part | State on 1 January 2027 |
+|---|---|
+| Research on YouTube, scripts, videos without a voice, checking, repairs | ran end to end, with a separate agent for each job, started by hand from this plugin's own agent files |
+| Setup, carousels and stories, a series plan in Punjabi, a kids rhyme | ran once each |
+| Reading results | ran on made-up numbers |
+| Hindi, Punjabi and English captions | automatic tests on every change |
+| Voice and painted pictures | tested without Google only. **Not yet run with a real key** |
+| Posting through Buffer or Metricool | **not yet run with a real account** |
+| Research on Instagram, the `grow` skill, daily scheduled runs | not yet run |
+
+**It uses a lot of Claude.** That run took about 0.9 million tokens for one finished reel and two more scripts. On a small plan, start with two or three videos a week.
+
+Tried one of the open parts? Please [tell us how it went](https://github.com/Ritish-Jain/social-media-studio/issues).
 
 ## What you do yourself, once
 
@@ -90,14 +122,14 @@ Create your accounts, sign in, accept each site's terms, and paste your key into
 
 ## Good to know
 
-- **Your data.** Scripts run on your computer. With a Gemini key, the text of your scripts and your picture prompts go to Google. Connectors see what you connect them to. The plugin itself collects nothing.
+- **Your data.** Scripts run on your computer, or in Claude's own workspace when you use the app there. With a Gemini key, the text of your scripts and your picture prompts go to Google. Connectors see what you connect them to. The plugin itself collects nothing.
 - **Your accounts.** Meta and YouTube restrict automated access outside their own tools. Connectors are the safer way; browser posting is used only if you agree.
 - **AI labels.** It labels realistic AI content, copies nobody, and uses no bots or fake followers.
 - **No promises.** YouTube and Facebook can refuse money for mass-produced videos. Your own ideas and stories matter, and nobody can promise views.
 
 ## Inside
 
-10 skills, 6 agents, 8 scripts, the full source of the demo reel, and notes on what held viewers and what did not, from three small real channels and about 100 studied reels. Start with [what works](plugins/social-media-studio/references/what-works.md).
+10 skills, 6 agents, 8 scripts, the full source of the gardening reel, and notes on what held viewers and what did not, from three small real channels and about 100 studied reels. Start with [what works](plugins/social-media-studio/references/what-works.md).
 
 ```
 sh build.sh        # rebuild the install file after a change
