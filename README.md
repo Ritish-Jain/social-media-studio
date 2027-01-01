@@ -23,7 +23,7 @@ In Claude Code:
 /plugin install social-media-studio@social-media-studio
 ```
 
-In the Claude app: download `social-media-studio.plugin` from [Releases](https://github.com/Ritish-Jain/social-media-studio/releases), drop it into a chat and press the install button.
+In the Claude app: [download the plugin file](https://github.com/Ritish-Jain/social-media-studio/raw/main/social-media-studio.plugin), drop it into a chat and press the install button.
 
 Then say **"start my channel"** in any language.
 
@@ -98,6 +98,7 @@ Create your accounts, sign in, accept each site's terms, and paste your key into
 10 skills, 6 agents, 8 scripts, the full source of the demo reel, and notes on what held viewers and what did not, from three small real channels and about 100 studied reels. Start with [what works](plugins/social-media-studio/references/what-works.md).
 
 ```
+sh build.sh        # rebuild the install file after a change
 python3 tests/test_next_step.py && python3 tests/test_media.py && python3 tests/test_reel.py
 ```
 

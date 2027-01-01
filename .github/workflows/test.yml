@@ -9,3 +9,5 @@ jobs:
       - run: python3 tests/test_next_step.py
       - run: python3 tests/test_media.py
       - run: python3 tests/test_reel.py
+      - name: install file is up to date
+        run: rm -rf $(find plugins -name __pycache__) && unzip -q social-media-studio.plugin -d /tmp/p && diff -r plugins/social-media-studio /tmp/p
