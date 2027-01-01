@@ -33,7 +33,7 @@ Each agent works from what the one before it left in `6-working-files/<id>/`:
 | publisher | video, caption, tracker | posts that were read back |
 | growth-analyst | the numbers | lessons in `learnings.md`, which trend-scout reads next |
 
-Before the publisher, look yourself whether a posting tool or an allowed signed-in browser is there. If not, do not start the agent: set the row to `approved` with `wait_until=` 12 hours later and the reason in `note`, which shows on the dashboard, and go on. When the owner has connected something, clear it with `wait_until=`.
+Before the publisher, look yourself whether a posting tool or an allowed signed-in browser is there. If not, do not start the agent: set the row to `approved` with `wait_until=` 12 hours later and the reason in `note`, which shows on the dashboard, and go on. In the report give the owner the file, the caption file and the time, so they can post it by phone. When the owner has connected something, clear it with `wait_until=`.
 
 With `Schedule or publish: yes` do not stop between steps. Go round until the router says `nobody`.
 
@@ -62,15 +62,23 @@ A new role gets no more permission than the owner has given. Only add one that d
 Follow the Permission part of `channel.md`. A standing yes covers only what it names (kind of post, platforms, times). The list of things that still need a question is in ground-rules.md. Claude's own permission prompts still appear, and that is normal.
 
 ## Keep it going while the owner is away
-After a yes, set up scheduled tasks with the session's scheduling tool:
-- **Daily**: `daily-review`, reading only
-- **After each post goes live**: AI label where needed, caption check
-- **Twice a week**: make the next batch when fewer than 3 days are planned (`check_schedule.py` shows this)
-- **Weekly**: `grow`
+One scheduled task a day does everything. Several tasks would start empty each time, read the same files again and get in each other's way.
 
-Each task first catches up: compare today with the last log date, then run the router. If a row has been `posting` for less than 2 hours, another task is at work, so leave accounts and browser alone.
+**First settle where the channel folder is**, because a scheduled run starts in a new chat and sees none of this chat's files:
+- On the owner's computer: create the task so that it needs this computer, with the channel folder attached. The computer must be awake. Posts already scheduled on a platform go out without it.
+- Only in Claude's cloud workspace: a scheduled task cannot open it. Ask once for a folder on the computer and copy the channel there. Until then plan a message back into this same chat for tomorrow, and plan the next one at the end of each run. Tell the owner that the cloud copy is not kept for ever.
 
-Every task text stands alone: channel folder, accounts to use, steps, what it must not do, and what to do if the computer or browser is off (skip, note it, go on). Tell the owner that tasks which use their browser need the computer awake, while posts already scheduled on the platforms go out with it off.
+Pick a time at least 3 hours before the first posting slot, in the owner's time zone. Task text, with the real values filled in:
+
+> Run my channel for today. Channel folder: `<full path>`. Use the Social Media Studio plugin, skill `autopilot`.
+> 1. Read `channel.md` and the last two entries of `learnings.md`. If days were missed, cover them in one entry.
+> 2. No entry for today yet: do the `daily-review`. On `<weekday>` do `grow` as well. If a test is already running, continue it and start no second one.
+> 3. Posts that went live since the last log entry: caption right, AI label set where needed.
+> 4. Run the router and follow it until it says `nobody` or only the owner can go on. Make at most 2 new videos in this run, and scripts only for those; other ideas wait as `idea`.
+> 5. End with at most 6 lines: posted, made, learned, needs me. They replace the reports named in the other skills.
+> Keep to the Permission part of `channel.md`. Never type a password, spend over the limit, delete, or change account settings. Folder cannot be opened: say so and stop. Plugin missing: say so and stop. Browser, connector or numbers missing: note it, go on with the rest, and never invent a number.
+
+Create it after a yes ("do everything by yourself" is one), then start it once by hand if the tool allows that, and check that the run found the folder. If a row has been `posting` for less than 2 hours, another run is at work, so leave accounts and browser alone.
 
 ## Report
 At most 8 short lines: what was made, what goes out when, what was learned, what waits for the owner.

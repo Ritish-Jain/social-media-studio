@@ -34,6 +34,11 @@ a, task, _, o = decide(FULL + [R("fix", tries="3")], YES, NOW); assert a == "mai
 # a day that has passed is never posted late without a decision; today still counts
 assert "passed" in decide([R("script", date="2026-12-31")], YES, NOW)[1] and who([R("script", date="2027-01-01")], YES) == "video-producer"
 assert "passed" in decide([R("approved", date="2027-01-01", time="9:00")], YES, NOW)[1]
+# slots count in the channel's time zone, not in the computer's
+from next_step import clock
+u = D.datetime.now(D.timezone.utc).replace(tzinfo=None)
+assert abs(clock("- Time zone: Asia/Kolkata (from the owner)") - u - D.timedelta(hours=5, minutes=30)) < D.timedelta(minutes=1)
+assert abs(clock("- Time zone: Nowhere/Land") - D.datetime.now()) < D.timedelta(minutes=1)
 # a blocked platform waits
 a, _, _, o = decide(FULL + [R("approved", wait_until="2027-01-01 20:00", note="not signed in", **DAY)], ASK, NOW); assert a == "nobody" and "signed" in o[0][0]
 assert who(FULL + [R("approved", wait_until="2027-01-01 08:00", **DAY)]) == "publisher"

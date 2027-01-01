@@ -16,6 +16,17 @@ The channel folder is the memory, because the next chat starts empty. Read `chan
 
 Finished video, caption and cover share one name: `c012 - Who rang the bell.mp4 / .txt / .jpg`. Pictures of one post add a number: `c013 - Winter water 1.png`, `2.png`.
 
+## Short talk between agents
+Words cost the owner's usage, and every later agent reads them again. So reports, notes, `research.md`, `check.md` and `learnings.md` are written short:
+- Result first. No greeting, no plan, no recap, no "I will now". Fragments are fine: "Title cut off at 2.0 s. Move down 60 px."
+- Keep every number, name, link, file path, second, and every "not", "never", "only", "except" exactly.
+- Do not repeat what is already in a file: give its path. Report at most 120 words. `research.md` at most 250 words per idea.
+- No text between tool calls unless something is wrong.
+
+Full, normal sentences stay in everything people read: spoken lines, captions, titles, replies, messages and questions to the owner, and any warning where a short form could be read two ways.
+
+Reading costs more than writing. Open a file once, read the part you need, and do not open pages "to be sure".
+
 ## Honest numbers
 - Write only numbers that were read. Otherwise write "not shown".
 - With few views, most differences are luck. Under 5 posts in a group is a hint. Say so.

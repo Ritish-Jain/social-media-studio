@@ -1,19 +1,24 @@
 #!/usr/bin/env python3
-"""Make voice lines and pictures with the Gemini API. Nobody has to click anything.
+"""Make voice lines and pictures. Nobody has to click anything.
 
-Voice (free tier, Hindi, Punjabi, English and more; the language is heard from the text):
+Voice (the language is heard from the letters, so write Hindi in Devanagari even when the captions are Hinglish):
   python3 media.py voice  "<channel folder>" jobs.json
+  With a Gemini key: natural Hindi, Punjabi, English and more, free tier.
+  Without a key, or when Google cannot be reached: the free built-in voice (Kokoro, Apache licence), Hindi and English only.
+  It runs on this computer and sends no text anywhere. The first run downloads about 250 MB into ~/.cache/social-media-studio.
+  "free_voice" picks it: hf_alpha, hf_beta (women), hm_omega, hm_psi (men); English af_heart (woman), am_michael (man).
   jobs.json: {"voice": "Kore", "style": "warm, curious, natural native Hindi", "lines": [{"text": "...", "out": "l1.wav"}]}
 Pictures (paid, no free tier):
   python3 media.py picture "<channel folder>" jobs.json
   jobs.json: {"aspect": "9:16", "style": "...", "pictures": [{"prompt": "...", "out": "p1.png", "refs": ["sheet.png"]}]}
+Pictures need a Gemini key with billing.
 Files are saved beside jobs.json. Finished files are skipped, so a stopped run can be repeated.
 
 The key: GEMINI_API_KEY in the environment, or private/gemini-key.txt in the channel folder.
 Only the owner puts it there. It is never printed.
 Pictures stop at "Monthly limit in USD" in channel.md. The starting limit is 0, so nothing is spent by accident.
 """
-import base64, csv, datetime as D, json, os, re, sys, time, urllib.error, urllib.request
+import base64, csv, datetime as D, hashlib, json, os, re, subprocess, sys, time, urllib.error, urllib.request
 from pathlib import Path
 
 URL = "https://generativelanguage.googleapis.com/v1beta/interactions"
@@ -24,7 +29,51 @@ MIME = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp
 BLOCKED = """BLOCKED. Claude's own network setting stops this computer from reaching Google. Trying again does not help.
 The owner changes it once: Claude, Settings, Capabilities, "Use the internet while making files" on, Allowed websites, Manage,
 Add a website: generativelanguage.googleapis.com. Then start a new chat. On a team plan the admin does this.
-Until then make the video without a voice, with captions."""
+Until then pictures are drawn in code."""
+
+FREE = "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/"
+FREE_FILES = {"kokoro-v1.0.int8.onnx": "6e742170d309016e5891a994e1ce1559c702a2ccd0075e67ef7157974f6406cb",
+              "voices-v1.0.bin": "bca610b8308e8d99f32e6fe4197e7ec01679264efed0cac9140fe9c29f1fbf7d"}
+SPEAK = """
+import json, sys, wave
+from pathlib import Path
+from kokoro_onnx import Kokoro
+k = Kokoro(sys.argv[1], sys.argv[2])
+for x in json.load(sys.stdin):
+    a, rate = k.create(x["text"], voice=x["voice"], speed=x["speed"], lang=x["lang"]); out = Path(x["out"]); out.parent.mkdir(parents=True, exist_ok=True)
+    part = out.with_name(out.name + ".part")
+    with wave.open(str(part), "wb") as w: w.setnchannels(1); w.setsampwidth(2); w.setframerate(rate); w.writeframes((a.clip(-1, 1) * 32767).astype("<i2").tobytes())
+    part.replace(out); print("made", out.name)
+"""
+
+def free_voice(job, todo, why):
+    """The built-in voice: own small Python environment, files checked against a fixed fingerprint."""
+    lines = []
+    for x, out in todo:
+        if re.search("[\u0a00-\u0a7f]", x["text"]): sys.exit(f"NO FREE PUNJABI VOICE ({why}). Use captions without a voice, or ask the owner for a Gemini key.")
+        hindi = re.search("[\u0900-\u097f]", x["text"]); v = x.get("free_voice") or job.get("free_voice") or ""
+        if not v or (v[0] == "h") != bool(hindi): v = "hf_alpha" if hindi else "af_heart"
+        lines.append({"text": x["text"], "out": str(out), "voice": v, "lang": "hi" if hindi else "en-us", "speed": float(x.get("speed") or job.get("speed") or 1)})
+    home = Path(os.environ.get("SMS_CACHE") or Path.home() / ".cache" / "social-media-studio"); env = home / "voice"
+    py = env / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
+    try:
+        if not (env / "ready").is_file():
+            print("Getting the free voice ready, once, about 250 MB", flush=True); home.mkdir(parents=True, exist_ok=True)
+            subprocess.run([sys.executable, "-m", "venv", "--clear", env], check=True, capture_output=True)
+            subprocess.run([py, "-m", "pip", "install", "-q", "kokoro-onnx==0.7.0"], check=True, capture_output=True)
+            (env / "ready").touch()
+        for name, mark in FREE_FILES.items():
+            f = home / name
+            if not f.is_file():
+                with urllib.request.urlopen(FREE + name, timeout=600) as r: data = r.read()
+                if hashlib.sha256(data).hexdigest() != mark: sys.exit(f"NO VOICE. {name} is not the expected file, so it was not used.")
+                f.with_name(name + ".part").write_bytes(data); f.with_name(name + ".part").replace(f)
+        subprocess.run([py, "-c", SPEAK, *(home / n for n in FREE_FILES)], input=json.dumps(lines), text=True, check=True)
+    except (subprocess.CalledProcessError, OSError) as e:
+        sys.exit(f"NO VOICE. {why}, and the free voice did not start here ({str(e)[:160]}). Make the video with captions instead.")
+    print(f"Done: {len(todo)} new voice file(s) with the free built-in voice ({why}). A person should listen once.")
+
+class Unreachable(Exception): pass
 
 def find(node, kind):
     """First base64 block of this type, wherever the answer puts it."""
@@ -45,11 +94,11 @@ def call(key, body, kind):
             sys.exit(f"The answer has no {kind}. The text was probably refused: use plainer words.")
         except urllib.error.HTTPError as e:
             text = e.read().decode(errors="replace")[:300].replace(key, "***")
-            if "request blocked" in text or "allow list" in text: sys.exit(BLOCKED)
+            if "request blocked" in text or "allow list" in text: raise Unreachable
             if e.code not in (429, 500, 503) or wait is None:
                 sys.exit(f"Gemini said no ({e.code}). {'Limit reached: try again tomorrow.' if e.code == 429 else text}")
         except (urllib.error.URLError, TimeoutError) as e:
-            if "Tunnel connection failed: 403" in str(e): sys.exit(BLOCKED)
+            if "Tunnel connection failed: 403" in str(e): raise Unreachable
             if wait is None: sys.exit(f"Gemini cannot be reached: {e}")
         time.sleep(wait)
 
@@ -62,11 +111,12 @@ def main():
     kind, root, jf = sys.argv[1], Path(sys.argv[2]).expanduser(), Path(sys.argv[3]).resolve()
     kf = root / "private" / "gemini-key.txt"
     key = os.environ.get("GEMINI_API_KEY", "").strip() or (kf.read_text(encoding="utf-8").strip() if kf.is_file() else "")
-    if not key: sys.exit("NO KEY. Use the next tool in references/tools.md, or ask the owner to add the key.")
+    if not key and kind == "picture": sys.exit("NO KEY. Use the next tool in references/tools.md, or ask the owner to add the key.")
     job = json.loads(jf.read_text(encoding="utf-8")); todo = job["lines" if kind == "voice" else "pictures"]
     todo = [(x, (jf.parent / x["out"]).resolve()) for x in todo]
     if any(jf.parent not in o.parents for _, o in todo): sys.exit("Output files must stay beside the jobs file")
     todo = [(x, o) for x, o in todo if not o.is_file()]
+    if not key and todo: return free_voice(job, todo, "no Gemini key")
     log, today = root / "6-working-files" / "media-cost.csv", D.date.today().isoformat()
     if kind == "picture":
         ch = root / "channel.md"; m = re.search(r"Monthly limit in USD: *([\d.]+)", ch.read_text(encoding="utf-8") if ch.is_file() else "")
@@ -83,7 +133,10 @@ def main():
             body = {"model": PICTURE_MODEL, "input": [{"type": "text", "text": f"{x['prompt']}\n{job.get('style', '')}\nNo text, no logo."}] +
                     [{"type": "image", "mime_type": MIME[r.suffix.lower()], "data": base64.b64encode(r.read_bytes()).decode()} for r in refs],
                     "response_format": {"type": "image", "mime_type": MIME[out.suffix.lower()], "aspect_ratio": job.get("aspect", "9:16"), "image_size": "1K"}}
-        data = call(key, body, "audio" if kind == "voice" else "image")
+        try: data = call(key, body, "audio" if kind == "voice" else "image")
+        except Unreachable:
+            if kind == "picture": sys.exit(BLOCKED)
+            return free_voice(job, [(y, o) for y, o in todo if not o.is_file()], "Google is blocked by Claude's network setting")
         out.parent.mkdir(parents=True, exist_ok=True); tmp = out.with_name(out.name + ".part"); tmp.write_bytes(data); tmp.replace(out)
         # shortcut: voice is logged as free; count it too if the owner's key has billing turned on
         log.parent.mkdir(parents=True, exist_ok=True); new = not log.is_file()

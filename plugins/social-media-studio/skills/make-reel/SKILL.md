@@ -25,7 +25,9 @@ Look at every picture before using it.
 ## 3. Voice and music
 One natural voice, native to the language. Record all lines in one take with long pauses, cut them, and name them in order. Music without words, quiet under the voice. Use sound effects for events: a door, a bell, thunder.
 
-No voice tool: make a version without a voice. Put the words in `texts` in the plan, with music and sound effects, and say so.
+`scripts/media.py voice` always tries the best voice first and falls back to the free built-in one (Hindi and English). Write Hindi lines in Devanagari with numbers as words, even when the captions are Hinglish. Punjabi without a Gemini key: make the version without a voice, put the words in `texts` in the plan, with music and sound effects, and say so.
+
+Most people listen on a phone, which plays no bass. Give every drum, hit and chord a part between 300 and 3000 Hz; `check_video.py` finds moments that are silent on a phone.
 
 No picture tool: draw moving scenes with code. `examples/drawn-reel` in the plugin folder is a complete reel made that way (`draw.py` draws characters with faces, water, hands and light; `sound.py` makes the effects; needs `pip install skia-python`). Reuse its helpers and draw new scenes. Things must move, a face makes people care, and the picture fills the whole frame: no empty strip under the characters, and a different place or view in at least every third shot.
 

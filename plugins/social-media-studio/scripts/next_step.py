@@ -33,6 +33,15 @@ def change(rows, fields, vid, status, rest):
         if status == "fix": r["tries"] = str(int(r.get("tries") or 0) + 1)
         r.update(new); r["status"] = status
 
+def clock(channel=""):
+    """Now in the channel's own time zone, because a run in the cloud has another clock. Posting slots are written in that zone."""
+    m = re.search(r"^- *Time zone:[^\n]*?\b([A-Z][A-Za-z]+/[A-Za-z_/]+)", channel, re.M)
+    try:
+        from zoneinfo import ZoneInfo
+        if m: return D.datetime.now(ZoneInfo(m[1])).replace(tzinfo=None)
+    except Exception: print(f"(time zone {m[1]} not known here, using this computer's clock)")
+    return D.datetime.now()
+
 def when(text):
     try: return D.datetime.fromisoformat((text or "").strip()).replace(tzinfo=None)
     except ValueError: return None
@@ -92,30 +101,30 @@ def decide(rows, channel, now):
         if len(ahead) + stock < DAYS_AHEAD: return "trend-scout", f"only {len(ahead)} day(s) planned: find what is trending on the topic now, save research.md for 3 to 5 ideas, add them with --add", [], owner
     return "nobody", "nothing to do now", [], owner
 
-def log(root, *row):
+def log(root, now, *row):
     f = root / "6-working-files" / "activity.csv"; f.parent.mkdir(parents=True, exist_ok=True)
-    with f.open("a", encoding="utf-8", newline="") as fh: csv.writer(fh).writerow([f"{D.datetime.now():%Y-%m-%d %H:%M}", *row])
+    with f.open("a", encoding="utf-8", newline="") as fh: csv.writer(fh).writerow([f"{now:%Y-%m-%d %H:%M}", *row])
 
 def main():
-    a = sys.argv[1:]; now = D.datetime.now()
+    a = sys.argv[1:]
     if not a or (len(a) > 1 and (a[1] not in ("--add", "--set") or len(a) < 4)): sys.exit(__doc__)
     root = Path(a[0]).expanduser(); t = root / "tracker.csv"; c = root / "channel.md"
     if not t.is_file() or not c.is_file():
         print("NEXT: start skill\nTASK: this folder is not a channel yet"); return
     with t.open(encoding="utf-8-sig", newline="") as fh: rd = csv.DictReader(fh); rows = [r for r in rd if (r.get("id") or "").strip()]; fields = list(rd.fieldnames or [])
-    fields += [x for x in ("tries", "wait_until", "note") if x not in fields]; channel = c.read_text(encoding="utf-8")
+    fields += [x for x in ("tries", "wait_until", "note") if x not in fields]; channel = c.read_text(encoding="utf-8"); now = clock(channel)
     if a[1:2] == ["--set"]:
         change(rows, fields, a[2], a[3], a[4:]); cap = next(iter(sorted((root / "1-coming").glob(f"{a[2]} - *.txt"))), None)
         for r in rows:
             if cap and "caption_file" in fields and r["id"].strip() == a[2] and not (r.get("caption_file") or "").strip(): r["caption_file"] = f"1-coming/{cap.name}"
-        save(t, fields, rows); log(root, a[2], a[3], *[x for x in a[4:] if "=" not in x])
+        save(t, fields, rows); log(root, now, a[2], a[3], *[x for x in a[4:] if "=" not in x])
     if a[1:2] == ["--add"]:
         m = re.search(r"^- *Platforms[^:]*:(.*)$", channel, re.M); pl = [p for p in ("instagram", "facebook", "youtube") if p in (m[1].lower() if m else "")] or ["instagram", "facebook", "youtube"]
         if {"story", "carousel", "picture"} & {x.lower() for x in a[4:]}: pl = [p for p in pl if p != "youtube"] or ["instagram"]      # YouTube has none of these
         vid = f"c{max([int(x[1:]) for x in (r['id'].strip() for r in rows) if re.fullmatch('c[0-9]+', x)], default=0) + 1:03d}"
         new = [{"id": vid, "title": a[2], "topic": a[3], "format": next((x for x in a[4:] if "=" not in x), "reel"), "platform": p} for p in pl]
         change(new, fields, vid, "idea", [x for x in a[4:] if "=" in x]); rows += new
-        save(t, fields, rows); (root / "6-working-files" / vid).mkdir(parents=True, exist_ok=True); print(f"ADDED: {vid}, files go in 6-working-files/{vid}"); log(root, vid, "idea")
+        save(t, fields, rows); (root / "6-working-files" / vid).mkdir(parents=True, exist_ok=True); print(f"ADDED: {vid}, files go in 6-working-files/{vid}"); log(root, now, vid, "idea")
     agent, task, ids, owner = decide(rows, channel, now)
     try:
         import dashboard; dashboard.build(root, rows, channel, now, (agent, task, ids, owner))

@@ -12,7 +12,7 @@ It studies what is trending on your topic, writes, makes the video, checks it, p
 <td align="center"><img src="docs/demo-sparrow.gif" alt="A cartoon sparrow guards a pile of grain from a hungry blue bird, with a Hindi rhyme as captions" width="165"><br><sub>Kids rhyme, Hindi<br><a href="docs/demo-sparrow.mp4">watch with sound</a></sub></td>
 </tr></table>
 
-*Each one started from a short description. Claude drew everything in code with this plugin: no picture tool, no voice tool, no editing by hand.*
+*Each one started from a short description. Claude drew everything in code with this plugin: no picture tool, no editing by hand. They have music and effects but no voice yet.*
 
 ![Claude plugin](https://img.shields.io/badge/Claude-plugin-d97757) ![Licence MIT](https://img.shields.io/badge/licence-MIT-22c55e) ![Languages](https://img.shields.io/badge/captions-Hindi_·_Punjabi_·_English-0ea5e9) ![Tests](https://github.com/Ritish-Jain/social-media-studio/actions/workflows/test.yml/badge.svg)
 
@@ -50,7 +50,8 @@ flowchart LR
 - **It learns from real hits.** The scout takes videos that got at least 5 times their channel's usual views, compares them with that channel's ordinary videos, and hands over the reason, not a copy.
 - **It checks itself.** The agent that made a video never approves it.
 - **It survives interruptions.** Every video's state is on disk. Stop Claude halfway and it carries on, without posting twice.
-- **It is honest about numbers.** Small samples are called hints.
+- **It is honest about numbers.** Small samples are called hints, and a number that was not read is shown as not read.
+- **It saves your usage.** Agents write to each other in short notes and open few pages.
 
 ### One real run
 
@@ -90,11 +91,12 @@ Every channel folder has a `dashboard.html`. Open it and see who is working, whe
 |---|---|---|
 | Posting on Instagram and Facebook | Buffer connector | free plan: 3 channels, 10 waiting posts each |
 | Posting on YouTube by itself | Metricool connector, or your own browser | paid plan, or free |
-| Natural voice in Hindi, Punjabi, English | one Gemini API key | free tier |
+| Voice in Hindi and English | built in, runs on your computer | free, no key |
+| More natural voice, and Punjabi | one Gemini API key | free tier |
 | Painted pictures | the same key | about 0.034 USD a picture; stops at the monthly limit you set |
 | Trend research | vidIQ connector, or web search | free plan with credits, or free |
 
-In the Claude app, voice and pictures also need one setting: **Settings > Capabilities > Use the internet while making files > Allowed websites > Manage**, then add `generativelanguage.googleapis.com` and start a new chat. Claude's Free plan does not offer it. Claude Code on your own computer does not need it.
+The first use of the built-in voice downloads about 250 MB. In the Claude app, the Gemini key also needs one setting: **Settings > Capabilities > Use the internet while making files > Allowed websites > Manage**, then add `generativelanguage.googleapis.com` and start a new chat. Claude's Free plan does not offer it. Claude Code on your own computer does not need it.
 
 Nothing in this table is required to make videos. Without it Claude draws the scenes itself, as in the videos above. Videos are built with Python 3 and ffmpeg. Agents need Claude Code or the Claude app where it offers agents; in a plain chat Claude does the steps one after another.
 
@@ -107,12 +109,13 @@ Prices and plans were read on 1 January 2027.
 | Research on YouTube, scripts, videos without a voice, checking, repairs | ran end to end, with a separate agent for each job, started by hand from this plugin's own agent files |
 | Setup, carousels and stories, a series plan in Punjabi, a kids rhyme | ran once each |
 | Reading results | ran on made-up numbers |
-| Hindi, Punjabi and English captions | automatic tests on every change |
-| Voice and painted pictures | tested without Google only. **Not yet run with a real key** |
+| Hindi, Punjabi and English captions, and the built-in voice | automatic tests on every change. A speech recogniser could follow the Hindi voice; **no native speaker has judged it yet** |
+| Gemini voice and painted pictures | **not yet run with a real key** |
 | Posting through Buffer or Metricool | **not yet run with a real account** |
-| Research on Instagram, the `grow` skill, daily scheduled runs | not yet run |
+| The daily run and the weekly `grow` | ran once from the task text alone, in a test. Not yet started by a real schedule |
+| Research on Instagram | needs the vidIQ connector; not yet run |
 
-**It uses a lot of Claude.** That run took about 0.9 million tokens for one finished reel and two more scripts. On a small plan, start with two or three videos a week.
+**It uses a lot of Claude.** The run above took about 0.9 million tokens for one finished reel and two more scripts. Since then the research step uses about a third less. On a small plan, start with two or three videos a week.
 
 Tried one of the open parts? Please [tell us how it went](https://github.com/Ritish-Jain/social-media-studio/issues).
 
@@ -122,7 +125,7 @@ Create your accounts, sign in, accept each site's terms, and paste your key into
 
 ## Good to know
 
-- **Your data.** Scripts run on your computer, or in Claude's own workspace when you use the app there. With a Gemini key, the text of your scripts and your picture prompts go to Google. Connectors see what you connect them to. The plugin itself collects nothing.
+- **Your data.** Scripts run on your computer, or in Claude's own workspace when you use the app there. The built-in voice sends nothing anywhere. With a Gemini key, the text of your scripts and your picture prompts go to Google. Connectors see what you connect them to. The plugin itself collects nothing.
 - **Your accounts.** Meta and YouTube restrict automated access outside their own tools. Connectors are the safer way; browser posting is used only if you agree.
 - **AI labels.** It labels realistic AI content, copies nobody, and uses no bots or fake followers.
 - **No promises.** YouTube and Facebook can refuse money for mass-produced videos. Your own ideas and stories matter, and nobody can promise views.
@@ -140,6 +143,6 @@ Found a platform rule that changed? Edit [platform-facts.md](plugins/social-medi
 
 ## Thanks
 
-Ideas, not code, came from [instagram-agent-skill](https://github.com/Jakeschincariol/instagram-agent-skill) (scoring openings), [PurffleShorts](https://github.com/Chamanrajragu/purffle-shorts) (a second pass on every script), [content-ideas](https://github.com/bradautomates/content-ideas) (comments as ideas) and [charlie947/social-media-skills](https://github.com/charlie947/social-media-skills) (the owner's own voice). Fonts: Noto, SIL Open Font License.
+Ideas, not code, came from [instagram-agent-skill](https://github.com/Jakeschincariol/instagram-agent-skill) (scoring openings), [PurffleShorts](https://github.com/Chamanrajragu/purffle-shorts) (a second pass on every script), [content-ideas](https://github.com/bradautomates/content-ideas) (comments as ideas) and [charlie947/social-media-skills](https://github.com/charlie947/social-media-skills) (the owner's own voice). The short reports between agents follow [caveman](https://github.com/JuliusBrussee/caveman). The built-in voice is [Kokoro](https://github.com/hexgrad/kokoro) through [kokoro-onnx](https://github.com/thewh1teagle/kokoro-onnx). Fonts: Noto, SIL Open Font License.
 
 MIT licence. Made by Ritish.

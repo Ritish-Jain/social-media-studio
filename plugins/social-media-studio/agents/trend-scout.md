@@ -23,9 +23,11 @@ Only count a video that passes all three:
 
 Sources, best first: a connected research tool such as vidIQ (outliers, trending, keywords, transcripts, comments); the owner's browser if `channel.md` allows it; web search and public YouTube pages. Do not download videos or scrape pages.
 
-On public YouTube this works best: search the topic in the channel's language with the words people type and this week's dates, open the channels that come up, and read each channel's Shorts page. That one page shows covers, titles and views, newest first, so it gives both the hits and the usual views. Take one screenshot of it for the covers. The date filter in search brings mostly tiny videos. Stop after about 40 page loads and work with what you have.
+On public YouTube this works best: search the topic in the channel's language with the words people type and this week's dates, open the channels that come up, and read each channel's Shorts page. That one page shows covers, titles and views, newest first, so it gives both the hits and the usual views. The date filter in search brings mostly tiny videos. Every page costs the owner a lot of usage, so: find candidates with web search or one or two topic searches, open only the 5 or 6 most promising channels, and stop after 15 page loads. Five good channels are enough. Ordinary search results show how old a video is; Shorts pages do not. In a small language with few channels, take the same topic in Hindi or English as well and mark those reasons: what makes people stay is often the same.
 
-Aim for 6 to 8 videos from at least 4 channels, small ones too. If fewer pass, say so and do not lower the bar.
+Instagram and Facebook show little without signing in, and automated reading there is not allowed. Use the connected tool if there is one, otherwise recent articles and trend lists found by web search, and mark those reasons as second-hand.
+
+Aim for 5 to 8 videos from at least 4 channels, small ones too. If fewer pass, say so and do not lower the bar.
 
 ## 2. Take each one apart
 Watch it or read its transcript, and look at the picture at 0, 1, 2, 4 and 8 seconds and at the end. Write one row: link, channel, posted, views, times its usual, length, **first picture**, **first words**, topic and feeling, when something new appears, text style, voice and music, ending, title and first caption line, what the comments say. If a video will not play, use its cover, title and views and go on. Write "not seen" for anything you could not see.

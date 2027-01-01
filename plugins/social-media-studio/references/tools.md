@@ -8,7 +8,7 @@ Look first at what is connected and installed. Choose the simplest free route th
 | Ideas, scripts, captions | Claude | |
 | Pictures | `scripts/media.py picture` with the owner's Gemini key, about 0.034 USD each, 6 to 9 a reel; or a connected picture tool | A picture tool in the owner's browser, then scenes drawn in code |
 | Moving shots | The video tool in the owner's plan (Google Flow or Veo, Runway, Kling) | Slow zoom on pictures; make_reel.py does this |
-| Voice | `scripts/media.py voice` with the same key: free tier, natural Hindi, Punjabi, English and more | Indic Parler-TTS (Hindi, Punjabi and others) or Kokoro-82M on the computer, both Apache licence; test the accent first. Or no voice, with captions |
+| Voice | `scripts/media.py voice` with the same key: free tier, natural Hindi, Punjabi, English and more | The same command without a key: the built-in voice, free, Hindi and English, understandable but less natural. Punjabi: no voice, with captions |
 | Music | Gemini music, the platform's own library | ACE-Step (open source) |
 | Joining, captions, sound | `scripts/make_reel.py` | any editor |
 | Checking | `scripts/check_video.py` and looking at the contact sheet | |
@@ -22,7 +22,7 @@ If no browser, picture tool or voice tool can be reached, still make everything 
 - **Clips:** animate a finished picture. Ask for one movement. Test one before making ten. If sound fails, ask for "nobody speaks" and record the line separately.
 - **Voice:** write lines with a long pause between them, record once, cut at the pauses. Check each piece is the right line, because voices also pause inside a line.
 - **Downloads:** count the files afterwards; zips can leave some out.
-- **Missing tool:** leave the video at its last true status and write "no voice tool" in `note`. Nothing half-made counts as made.
+- **Missing tool:** leave the video at its last true status and write what is missing in `note`. Nothing half-made counts as made.
 - **The Gemini key** is one key for voice and pictures. The owner makes it at aistudio.google.com/apikey and saves it in `private/gemini-key.txt` in the channel folder. Never open, print, copy or ask for it in chat. `media.py` reads it alone. Free use sends the text to Google for improving its products, and Google does not say clearly whether free voices may be used in videos that earn money; turning on billing for the key is the safe choice then. Paid pictures need billing anyway.
 - **Connectors:** check whether one can set the AI label. If it cannot, add the label on the post after it goes live. Say the price before the owner signs up.
 - **Refusals:** use plainer words once. If the tool still refuses, change the scene. Do not try to trick it.

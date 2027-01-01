@@ -9,7 +9,7 @@ description: >
 
 # Daily review
 
-Read `${CLAUDE_PLUGIN_ROOT}/references/ground-rules.md`. This is a **read-only** job: no posting, uploading, editing, deleting, following, liking, replying, boosting or settings, on any site. Found problems are reported, not fixed, unless the owner asks.
+Read `${CLAUDE_PLUGIN_ROOT}/references/ground-rules.md`. On every site this is a **read-only** job (only the channel folder is written): no posting, uploading, editing, deleting, following, liking, replying, boosting or settings, on any site. Found problems are reported, not fixed, unless the owner asks.
 
 ## Steps
 1. **Start from memory.** If days were missed, cover them in one entry. Read `channel.md`, the last two entries of `learnings.md` and `tracker.csv`. Note the last totals and the time they were read.
@@ -26,6 +26,6 @@ Read `${CLAUDE_PLUGIN_ROOT}/references/ground-rules.md`. This is a **read-only**
 8. **Tell the owner in at most 10 short lines:** views per platform and the change; the best video and a possible reason; anything useful in the comments; what needs fixing today; one lesson from outside; two next ideas, each with a title, the first 2 seconds and one change to test.
 
 ## Make it run every day
-Offer this once. After a yes, create a daily scheduled task, mid-morning in the owner's time zone. Scheduled runs start empty, so the task text needs: the channel folder path, the account links, the instruction to use this skill, the read-only rule, the sites to skip, and "if the browser cannot be reached, say so, check the files instead and do not invent numbers". The computer must be awake with the browser open for the numbers to be read.
+Offer this once. The task and its text are in the `autopilot` skill, under "Keep it going while the owner is away". For an owner who only wants the review, use the same text without steps 3 and 4.
 
 The daily review looks; `grow` decides and changes.

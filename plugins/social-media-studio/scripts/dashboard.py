@@ -79,8 +79,8 @@ def build(root, rows, channel, now, decision):
     for p in ("instagram", "facebook", "youtube"):
         R = [r for r in live if G(r, "platform").lower() == p]
         if not R: continue
-        v = [num(r, "views") for r in R]; use = sum((num(r, "saves") or 0) + (num(r, "shares") or 0) for r in R)
-        results += f'<tr><th scope="row">{brand(p)}</th><td>{len(R)}</td><td>{sum(v):,.0f}</td><td>{S.median(v):,.0f}</td><td>{use / sum(v) * 100 if sum(v) else 0:.1f}</td></tr>'
+        v = [num(r, "views") for r in R]; seen = [r for r in R if num(r, "saves") is not None or num(r, "shares") is not None]; use = sum((num(r, "saves") or 0) + (num(r, "shares") or 0) for r in seen); of = sum(num(r, "views") for r in seen)
+        results += f'<tr><th scope="row">{brand(p)}</th><td>{len(R)}</td><td>{sum(v):,.0f}</td><td>{S.median(v):,.0f}</td><td>{f"{use / of * 100:.1f}" if of else "not read"}</td></tr>'
     best = {}
     for r in live: best[G(r, "id")] = best.get(G(r, "id"), 0) + num(r, "views")
     top = sorted(best.items(), key=lambda x: -x[1])[:5]
@@ -94,7 +94,7 @@ def build(root, rows, channel, now, decision):
     done = "".join(f'<li><time>{h(e[0][11:16] if e[0][:10] == f"{now:%Y-%m-%d}" else e[0][5:16])}</time><span><b>{h(title.get(e[1], e[1]))}</b> {h(STAGE.get(e[2], (e[2],))[0].lower())}{h(f" on {brand(e[3])}" if len(e) > 3 and e[3] else "")}</span></li>' for e in events if len(e) > 2)
 
     page = PAGE
-    for k, v in {"NAME": h(name), "MODE": "Posts go out by themselves" if auto else "You see each batch before it is posted", "STAMP": now.astimezone().isoformat(timespec="seconds"),
+    for k, v in {"NAME": h(name), "MODE": "Posts go out by themselves" if auto else "You see each batch before it is posted", "STAMP": D.datetime.now().astimezone().isoformat(timespec="seconds"),
                  "CLOCK": f"{now:%H:%M}, {now.day} {now:%b}", "BUSY": "1" if busy else "", "HEAD": h(headline), "WHO": h(who), "RELAY": relay, "NEED": need, "BOARD": board, "DAYS": "".join(days),
                  "NUMBERS": numbers, "DONE": f'<ul class="log">{done}</ul>' if done else '<p class="empty">Nothing yet.</p>'}.items():
         page = page.replace("{{" + k + "}}", v)
@@ -151,4 +151,4 @@ if __name__ == "__main__":
     from next_step import decide
     root = Path(sys.argv[1]).expanduser()
     with (root / "tracker.csv").open(encoding="utf-8-sig", newline="") as f: rows = [r for r in csv.DictReader(f) if (r.get("id") or "").strip()]
-    channel = (root / "channel.md").read_text(encoding="utf-8"); now = D.datetime.now(); build(root, rows, channel, now, decide(rows, channel, now)); print("Written:", root / "dashboard.html")
+    channel = (root / "channel.md").read_text(encoding="utf-8"); now = clock(channel); build(root, rows, channel, now, decide(rows, channel, now)); print("Written:", root / "dashboard.html")

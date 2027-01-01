@@ -23,7 +23,7 @@ Choose everything else and say it in a few plain lines: name, style, length, one
 If the topic is for children use `kids-channel` as well. For one story in parts use `story-series`.
 
 ## 2. Prepare the folder
-Use the folder the person connected, otherwise a new one where you are working. Run `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/init_channel.py "<folder>/<channel name>"` and fill in `channel.md`, with 3 themes and, if there are any, up to three sentences the owner really wrote or said, so the page sounds like them. Leave similar accounts to the trend-scout. Look at which tools are available (`references/tools.md`) and write the choice in `channel.md` under Tools.
+Use the folder the person connected, otherwise a new one where you are working. Daily runs need the folder on the owner's own computer, so if this session can ask for access to one, ask once and do not wait for it. Run `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/init_channel.py "<folder>/<channel name>"` and fill in `channel.md`, with 3 themes and, if there are any, up to three sentences the owner really wrote or said, so the page sounds like them. Leave similar accounts to the trend-scout. Look at which tools are available (`references/tools.md`) and write the choice in `channel.md` under Tools.
 
 ## 3. Make the first video before the accounts
 Run the router, which also writes `dashboard.html`. Open that page for the owner or tell them where it is: they can watch the work there. Let the agents make the first video now. Show it with one line. Do not wait for an opinion unless the owner chose to see each batch. If they say what feels wrong, fix that and write it into `channel.md`.
@@ -39,12 +39,12 @@ If the channel will regularly show realistic AI-made people, also turn on the AI
 
 Then three things that make it run by itself, each once, each optional, in this order. Say what the owner gets from each:
 1. **Posting**: connect Buffer from Claude's connector list (free) for Instagram and Facebook. For YouTube choose Metricool (paid) or the owner's own browser. Meta and YouTube restrict automated access outside their own tools, so the browser carries some risk to the account; use it only after they agree, and note it in `channel.md`.
-2. **Voice and pictures**: one Gemini key, saved by the owner in `private/gemini-key.txt`. The Claude app also has to allow the site: Settings, Capabilities, "Use the internet while making files" on, Allowed websites, Manage, Add a website `generativelanguage.googleapis.com`, then a new chat (not offered on Claude's Free plan; Claude Code on a computer needs no such step). Voice has a free tier. Pictures cost about 0.25 USD a reel, so ask for a monthly limit and write it in `channel.md`.
+2. **Better voice, and painted pictures**: a free Hindi and English voice is built in and needs nothing. One Gemini key, saved by the owner in `private/gemini-key.txt`, adds Punjabi, a more natural voice and painted pictures. The Claude app also has to allow the site: Settings, Capabilities, "Use the internet while making files" on, Allowed websites, Manage, Add a website `generativelanguage.googleapis.com`, then a new chat (not offered on Claude's Free plan; Claude Code on a computer needs no such step). Gemini's voice has a free tier. Pictures cost about 0.25 USD a reel, so ask for a monthly limit and write it in `channel.md`.
 3. **Research**: connect vidIQ (free plan) to see what is trending on the topic.
 
 Never ask for a password or code. Then offer to fill in the profiles for them, and do it after a yes.
 
 ## 5. Let it run
-Create the scheduled tasks from `autopilot` and continue with `autopilot`. It decides by itself which agent works next. "Do everything by yourself" covers these tasks; otherwise ask for one yes for all of them.
+Create the daily task from `autopilot` and continue with `autopilot`. It decides by itself which agent works next. "Do everything by yourself" covers it; otherwise ask for one yes.
 
 End with what exists now, what goes out when, and what, if anything, is still missing from the list above.

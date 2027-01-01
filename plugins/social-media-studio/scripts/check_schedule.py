@@ -6,13 +6,15 @@ One row in the tracker = one video on one platform. Looks only at rows that are 
 import argparse, csv, datetime as D, re, sys
 from collections import defaultdict
 from pathlib import Path
+from next_step import clock
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("tracker"); ap.add_argument("--per-day", type=int, default=5); ap.add_argument("--today")
     o = ap.parse_args(); f = Path(o.tracker)
     if f.is_dir(): f = f / "tracker.csv"
     if not f.is_file(): sys.exit(f"File not found: {f}")
-    rows = list(csv.DictReader(f.open(encoding="utf-8-sig", newline=""))); today = D.date.fromisoformat(o.today) if o.today else D.date.today()
+    rows = list(csv.DictReader(f.open(encoding="utf-8-sig", newline=""))); ch = f.parent / "channel.md"
+    today = D.date.fromisoformat(o.today) if o.today else clock(ch.read_text(encoding="utf-8") if ch.is_file() else "").date()
     need = {"id", "platform", "date", "time", "status"}
     if rows and need - set(rows[0]): sys.exit(f"Missing columns: {sorted(need - set(rows[0]))}")
     bad = []; slots = defaultdict(list); day = defaultdict(int); vid = defaultdict(dict); ahead = defaultdict(set)

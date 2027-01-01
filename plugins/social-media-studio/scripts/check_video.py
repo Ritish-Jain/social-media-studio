@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Check a finished video before it is posted, and make a contact sheet to look at.
+"""Check a finished video before it is posted, and make two sheets to look at: the whole video, and the first and
+last picture of every shot.
 Usage: python3 check_video.py video.mp4 [--long] [--sheet sheet.jpg]
 --long: for a landscape or long video. Measures only; a person still has to listen.
 """
-import argparse, json, re, subprocess, sys
+import argparse, array, json, math, re, subprocess, sys, tempfile
 from pathlib import Path
 
 def ff(*a):
@@ -11,6 +12,11 @@ def ff(*a):
     if r.returncode:
         sys.exit("ffmpeg stopped:\n" + r.stderr[-800:])
     return r.stderr
+
+def each_second(f, af):
+    """Loudness of every second in dB, at a phone's sound quality."""
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(f), "-vn", "-af", af, "-ac", "1", "-ar", "8000", "-f", "s16le", "-"], capture_output=True).stdout
+    s = array.array("h", raw[:len(raw) // 2 * 2]); return [20 * math.log10(math.sqrt(sum(x * x for x in s[i:i + 8000]) / 8000) / 32768 + 1e-6) for i in range(0, len(s) - 7999, 8000)]
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("video"); ap.add_argument("--long", action="store_true"); ap.add_argument("--sheet")
@@ -45,15 +51,24 @@ def main():
         s = re.search(r"silence_start: (-?[\d.]+)[\s\S]*?silence_end: ([\d.]+)", e)
         late = s and float(s[1]) < .1
         say(not late, f"silent until {float(s[2]):.1f} s" if late else "sound from the start")
+        lost = [i for i, (x, y) in enumerate(zip(each_second(f, "anull"), each_second(f, "highpass=f=300,highpass=f=300"))) if x > -35 and y < -38]
+        say(not lost, f"silent on a phone at second {', '.join(map(str, lost))}: only bass there, add higher tones" if lost else "every sound can be heard on a phone speaker")
     else:
         bad.append("no sound in the file")
     work = f.resolve().parent.parent / "6-working-files"      # keep the owner's folder for finished files only
     sheet = Path(o.sheet) if o.sheet else (work if work.is_dir() else f.parent) / (f.stem + "-check.jpg"); n = 20
     ff("-y", "-i", f, "-vf", f"fps={n / d:.5f},scale=216:-2,tile=5x4", "-frames:v", 1, sheet)
+    shots = None
+    if not o.long and len(marks) <= 21:
+        shots = sheet.with_name(sheet.stem + "-shots.jpg"); ts = [t for s, e in zip(marks, marks[1:]) for t in (min(s + .1, e), max(e - .15, s))]
+        with tempfile.TemporaryDirectory() as tmp:
+            for i, t in enumerate(ts): ff("-y", "-ss", f"{t:.3f}", "-i", f, "-frames:v", 1, "-vf", "scale=320:-2", Path(tmp) / f"{i:03d}.png")
+            ff("-y", "-i", Path(tmp) / "%03d.png", "-vf", f"tile=6x{math.ceil(len(ts) / 6)}", "-frames:v", 1, shots)
     print("FIX" if bad else "PASS", f.name)
     for x in bad: print("  [fix]", x)
     for x in ok: print("  [ok] ", x)
     print("  cuts at:", " ".join(f"{c:.1f}" for c in cuts) or "none"); print("  contact sheet:", sheet)
+    if shots: print("  first and last picture of every shot, in pairs:", shots)
     print("  Not checked here: text at the edges, spelling, accent, facts, and whether the pictures look right. A cut between two similar pictures can be missed.")
     sys.exit(1 if bad else 0)
 

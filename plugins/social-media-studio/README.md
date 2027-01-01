@@ -25,7 +25,7 @@ Use the plugin where agents can run: Claude Code, or the Claude app where it off
 Open `dashboard.html` in your channel folder to watch the work.
 
 ## What you do yourself, once
-Create your accounts, sign in, accept each site's terms, and, if you want the voice, save one key in a file. Claude never needs your passwords. Costs, connectors and data use are explained on the [project page](https://github.com/Ritish-Jain/social-media-studio).
+Create your accounts, sign in, accept each site's terms, and, if you want painted pictures or a Punjabi voice, save one key in a file. A free Hindi and English voice is built in. Claude never needs your passwords. Costs, connectors and data use are explained on the [project page](https://github.com/Ritish-Jain/social-media-studio).
 
 With a Gemini key, `scripts/media.py` sends the text of your scripts and your picture prompts to Google. Nothing else leaves your computer through this plugin's scripts.
 
