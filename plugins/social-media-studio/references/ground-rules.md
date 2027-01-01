@@ -11,6 +11,10 @@ With a standing yes, do not stop for approval, opinions or choices. Decide, note
 
 When blocked by one of these, say exactly what to do in one or two steps, and do the rest of the work meanwhile.
 
+## Running the scripts
+Run each script as **one plain command** that starts with `python3`, with full paths in quotes: `python3 "/full/path/scripts/next_step.py" "/full/path/My Channel"`. No variables, no `cd`, no `&&`, no pipes: every new shape of command makes Claude ask the owner for permission again.
+If a command is refused, run it once more in exactly that plain form. If it is refused again, say: "Please allow Claude to run the plugin's scripts, then say: go on", and stop there. Never do the scripts' work by hand and never replace them with a plan of your own: then nothing is checked and the dashboard stays empty.
+
 ## Memory on disk
 The channel folder is the memory, because the next chat starts empty. Read `channel.md` and the last entries of `learnings.md` before any work. Write results back before ending: what was made, what failed, what is waiting, with dates. Never delete the owner's files; move old versions to `6-working-files/old`. Move every download into the channel folder.
 
@@ -20,7 +24,7 @@ Finished video, caption and cover share one name: `c012 - Who rang the bell.mp4 
 Words cost the owner's usage, and every later agent reads them again. So reports, notes, `research.md`, `check.md` and `learnings.md` are written short:
 - Result first. No greeting, no plan, no recap, no "I will now". Fragments are fine: "Title cut off at 2.0 s. Move down 60 px."
 - Keep every number, name, link, file path, second, and every "not", "never", "only", "except" exactly.
-- Do not repeat what is already in a file: give its path. Report at most 120 words. `research.md` at most 250 words per idea.
+- Do not repeat what is already in a file: give its path. Report at most 120 words, a research report at most 250. `research.md` at most 250 words per idea.
 - No text between tool calls unless something is wrong.
 
 Full, normal sentences stay in everything people read: spoken lines, captions, titles, replies, messages and questions to the owner, and any warning where a short form could be read two ways.

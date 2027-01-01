@@ -1,8 +1,9 @@
-"""Run: python3 tests/test_reel.py   (needs ffmpeg). Builds a tiny video and checks it."""
+"""Run: python3 tests/test_reel.py   Builds a tiny video and checks it, with the ffmpeg the plugin picks."""
 import json, subprocess, sys, tempfile
 from pathlib import Path
 S = Path(__file__).parents[1] / "plugins/social-media-studio/scripts"
-ff = lambda *a: subprocess.run(["ffmpeg", "-v", "error", "-y", *map(str, a)], check=True)
+sys.path.insert(0, str(S)); import toolbox
+ff = lambda *a: subprocess.run([toolbox.ffmpeg(), "-v", "error", "-y", *map(str, a)], check=True)
 py = lambda *a: subprocess.run([sys.executable, *map(str, a)], capture_output=True, text=True)
 with tempfile.TemporaryDirectory() as t:
     t = Path(t)

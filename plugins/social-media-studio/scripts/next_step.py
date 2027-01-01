@@ -58,16 +58,18 @@ def proof(r):
     """Does this video have to rest on current trends?"""
     return (r.get("source") or "").strip().lower() != "owner" and (r.get("format") or "").strip().lower() not in trends.FREE
 
+def is_long(r): return (r.get("format") or "").strip().lower() == "long"
+
 def missing(root, r, status, today):
     """What has to exist before this status is true, or nothing."""
     vid = r["id"].strip(); work = root / "6-working-files" / vid
     if status == "script":
         if not (work / "script.md").is_file(): return f"6-working-files/{vid}/script.md is missing"
         if proof(r):
-            p = trends.problem(root, vid, today)
+            p = trends.problem(root, vid, today, is_long(r))
             if p: return p
             text = (work / "script.md").read_text(encoding="utf-8", errors="replace"); links = {trends.key(x) for x in re.findall(r"https?://[^\s)>\]|]+", text)}
-            if not links & {trends.key(x["link"]) for x in trends.good(root, today)}: return "script.md has no 'Built on' part that links a trending video from research.md"
+            if not links & {trends.key(x["link"]) for x in trends.good(root, today, is_long(r))}: return "script.md has no 'Built on' part that links a trending video from research.md"
     if status == "made" and not any(p.suffix.lower() in (".mp4", ".mov", ".png", ".jpg", ".jpeg") for p in (root / "1-coming").glob(f"{vid} *")): return f"no finished file in 1-coming begins with '{vid} '"
     if status == "checked" and not (work / "check.md").is_file(): return f"6-working-files/{vid}/check.md is missing: the quality-checker has not reported"
 
@@ -162,13 +164,17 @@ def main():
         new = [{"id": vid, "title": a[2], "topic": a[3], "format": next((x for x in a[4:] if "=" not in x), "reel"), "platform": p} for p in pl]
         change(new, fields, vid, "idea", [x for x in a[4:] if "=" in x]); rows += new
         save(t, fields, rows); (root / "6-working-files" / vid).mkdir(parents=True, exist_ok=True); print(f"ADDED: {vid}, files go in 6-working-files/{vid}"); log(root, now, vid, "idea")
-    ids = {r["id"].strip() for r in rows if (r.get("status") or "").strip() == "idea" and proof(r)}
-    agent, task, ids, owner = decide(rows, channel, now, {i for i in ids if trends.problem(root, i, now.date())}, {p.parent.name for p in (root / "6-working-files").glob("*/plan-check.md")})
+    ids = {r["id"].strip(): is_long(r) for r in rows if (r.get("status") or "").strip() == "idea" and proof(r)}
+    agent, task, ids, owner = decide(rows, channel, now, {i for i, lg in ids.items() if trends.problem(root, i, now.date(), lg)}, {p.parent.name for p in (root / "6-working-files").glob("*/plan-check.md")})
     try:
         import dashboard; dashboard.build(root, rows, channel, now, (agent, task, ids, owner))
     except Exception as e: print(f"(dashboard not written: {e})")      # the page must never stop the work
     if a[1:2] == ["--work"]: print("Shown on the dashboard"); return
+    if a[1:2] == ["--add"]: print(f"Next: save 6-working-files/{vid}/research.md. When all ideas are in, run next_step.py without --add"); return
     print(f"NEXT: {agent}\nTASK: {task}" + (f"\nVIDEOS: {', '.join(ids)}" if ids else ""))
+    if agent == "trend-scout": print("RULE: only videos seen today with date and views count. No browser and no research tool here? Then offer no ideas, no script and no plan of your own, "
+                                     "not even as a draft. Tell the owner: open this in the Claude desktop app, which has a browser, or connect vidIQ (free plan), then say: go on.")
+    if ids and not re.search(r"^- *Schedule or publish: *yes\b", channel, re.I | re.M) and not any((r.get("status") or "") in ("approved", "posting", "scheduled", "live") for r in rows): print("(One video first. The other ideas wait until the owner has seen it.)")
     for why, who in owner: print(f"OWNER: {', '.join(who)}: {why}")
 
 if __name__ == "__main__":

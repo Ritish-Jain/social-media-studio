@@ -4,14 +4,16 @@
   python3 trends.py "<channel folder>" c001    the same for one idea: does its research.md hold?
 
 trends.csv in the channel folder has one row per video that was looked at, also those that failed:
-link, channel, platform, title, posted (YYYY-MM-DD), read_on (YYYY-MM-DD), views, usual_views, length_s, first_picture, first_words, reason, why
+link, channel, platform, title, posted (YYYY-MM-DD), read_on (YYYY-MM-DD), views, usual_views, length_s, first_picture, first_words, reason, why, difference
 reason = a short tag, written the same way for every video that shares it. why = one sentence on what made people watch.
+difference = what this video has that the same channel's ordinary videos have not. If the flops do the same, it is not the reason.
+For a reel only reels and Shorts count (up to 180 seconds), for the format "long" any length.
 """
 import csv, datetime as D, json, re, sys, urllib.error, urllib.parse, urllib.request
 from pathlib import Path
 
-COLUMNS = ["link", "channel", "platform", "title", "posted", "read_on", "views", "usual_views", "length_s", "first_picture", "first_words", "reason", "why"]
-MAX_AGE, MAX_READ, MIN_TIMES, MIN_VIEWS, MIN_CHANNELS = 30, 7, 5, 10_000, 3
+COLUMNS = ["link", "channel", "platform", "title", "posted", "read_on", "views", "usual_views", "length_s", "first_picture", "first_words", "reason", "why", "difference"]
+MAX_AGE, MAX_READ, MIN_TIMES, MIN_VIEWS, MIN_CHANNELS, REEL = 30, 7, 5, 10_000, 3, 180
 FREE = {"story", "carousel", "picture", "series"}            # these do not start from a trend
 
 def num(x):
@@ -31,38 +33,41 @@ def key(link):
     m = re.search(r"facebook\.com/(?:reel/|watch/?\?v=|[\w.]+/videos/)(\d+)", link or "")
     return "fb:" + m[1] if m else None
 
-def fault(r, today):
+def fault(r, today, long=False):
     """Why this video does not count, or nothing."""
     p, seen, v, u = day(r.get("posted")), day(r.get("read_on")), num(r.get("views")), num(r.get("usual_views"))
     if not key(r.get("link")): return "no link to one video"
     if not p or not seen: return "no clear date"
     if p > today or seen > today: return "date in the future"
-    if (today - p).days > MAX_AGE: return f"{(today - p).days} days old, more than {MAX_AGE}"
+    if (seen - p).days > MAX_AGE: return f"{(seen - p).days} days old, more than {MAX_AGE}"
     if (today - seen).days > MAX_READ: return f"numbers were read {(today - seen).days} days ago, read them again"
     if not v or not u: return "views or the channel's usual views are missing"
     if v < MIN_VIEWS: return f"only {v:,.0f} views"
     if v < MIN_TIMES * u: return f"{v / u:.1f} times the usual, less than {MIN_TIMES}"
+    if not long and "/shorts/" not in r["link"] and "/reel" not in r["link"] and not 0 < num(r.get("length_s")) <= REEL: return "a long video, or its length is missing: a reel is proven by reels"
+    if (r.get("first_picture") or "").strip().lower() in ("", "not seen"): return "nobody looked at its first picture or cover"
     if not (r.get("reason") or "").strip() or not (r.get("why") or "").strip(): return "no reason written"
+    if not (r.get("difference") or "").strip(): return "not compared with the channel's ordinary videos"
 
 def load(root):
     f = Path(root) / "trends.csv"
     if not f.is_file(): return []
     with f.open(encoding="utf-8-sig", newline="") as fh: return [r for r in csv.DictReader(fh) if (r.get("link") or "").strip()]
 
-def good(root, today):
+def good(root, today, long=False):
     out = {}
     for r in load(root):
-        if fault(r, today): out.pop(key(r["link"]), None)      # the newest row about a video wins
+        if fault(r, today, long): out.pop(key(r["link"]), None)      # the newest row about a video wins
         else: out[key(r["link"])] = r
     return list(out.values())
 
-def problem(root, vid, today):
+def problem(root, vid, today, long=False):
     """What is missing before this idea may become a script, or nothing."""
     f = Path(root) / "6-working-files" / vid / "research.md"
     if not f.is_file(): return f"6-working-files/{vid}/research.md is missing"
     text = f.read_text(encoding="utf-8", errors="replace"); named = {key(x) for x in re.findall(r"https?://[^\s)>\]|]+", text)}
     by = {}
-    for r in good(root, today):
+    for r in good(root, today, long):
         if key(r["link"]) in named: by.setdefault(r["reason"].strip().lower(), set()).add((r.get("channel") or "").strip().lower())
     if max(map(len, by.values()), default=0) < MIN_CHANNELS:
         return f"research.md must link videos from {MIN_CHANNELS} channels that count in trends.csv and share one reason (now: {', '.join(f'{k} {len(v)}' for k, v in by.items()) or 'none'})"
@@ -81,7 +86,8 @@ def main():
     from next_step import clock
     root = Path(sys.argv[1]).expanduser(); c = root / "channel.md"; today = clock(c.read_text(encoding="utf-8") if c.is_file() else "").date()
     if len(sys.argv) == 3:
-        p = problem(root, sys.argv[2], today); print(f"NOT PROVEN: {p}" if p else f"PROVEN: {sys.argv[2]} rests on videos that are trending now"); sys.exit(1 if p else 0)
+        t = root / "tracker.csv"; rows = list(csv.DictReader(t.open(encoding="utf-8-sig", newline=""))) if t.is_file() else []
+        p = problem(root, sys.argv[2], today, any(r.get("id") == sys.argv[2] and (r.get("format") or "").lower() == "long" for r in rows)); print(f"NOT PROVEN: {p}" if p else f"PROVEN: {sys.argv[2]} rests on videos that are trending now"); sys.exit(1 if p else 0)
     rows = load(root); by = {}
     if not rows: sys.exit("trends.csv is empty")
     for r in rows:

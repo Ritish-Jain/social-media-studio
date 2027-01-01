@@ -68,11 +68,11 @@ def build(root, rows, channel, now, decision):
             p = root / "6-working-files" / i / f
             if p.is_file(): out += f'<details id="{h(i)}-{f[:-3]}"><summary>{words}</summary><pre>{h(p.read_text(encoding="utf-8", errors="replace")[:12000])}</pre></details>'
         return out
-    today = now.date(); hot = sorted(trends.good(root, today), key=lambda r: -trends.num(r["views"]) / trends.num(r["usual_views"])); seen = len(trends.load(root))
+    today = now.date(); hot = sorted(trends.good(root, today, any((r.get("format") or "").lower() == "long" for r in rows)), key=lambda r: -trends.num(r["views"]) / trends.num(r["usual_views"])); seen = len(trends.load(root))
     shared = {}
     for r in hot: shared.setdefault(r["reason"].strip().lower(), set()).add(r["channel"].strip().lower())
     trend = "".join(f'<li><a href="{h(r["link"])}" target="_blank" rel="noopener noreferrer">{h(r["title"] or r["link"])}</a><small>{h(r["channel"])}, {trends.num(r["views"]):,.0f} views, {trends.num(r["views"]) / trends.num(r["usual_views"]):.0f} times its usual, {many((today - trends.day(r["posted"])).days, "day")} old</small>'
-                    f'<p><b>{h(r["reason"])}</b>{"" if len(shared[r["reason"].strip().lower()]) >= trends.MIN_CHANNELS else " (a guess so far)"}: {h(r["why"])}</p></li>' for r in hot[:8] if r["link"].startswith("http"))
+                    f'<p><b>{h(r["reason"])}</b>{"" if len(shared[r["reason"].strip().lower()]) >= trends.MIN_CHANNELS else " (a guess so far)"}: {h(r["why"])}</p><p class="muted">Not in its ordinary videos: {h(r["difference"])}</p></li>' for r in hot[:8] if r["link"].startswith("http"))
     trend = (f'<ul class="hot">{trend}</ul>' if trend else '<p class="empty">Nothing yet. The trend scout fills this with videos from the last 30 days and the reason people watch them.</p>') + (f'<p class="muted">{many(seen, "video")} looked at, {len(hot)} counted.</p>' if seen else "")
 
     cards = []

@@ -34,7 +34,7 @@ Each agent works from what the one before it left in `6-working-files/<id>/`:
 | publisher | video, caption, tracker | posts that were read back |
 | growth-analyst | the numbers | lessons in `learnings.md`, which trend-scout reads next |
 
-**Research needs a way to see real videos with date and views**: a tool such as vidIQ, or a browser (Claude's own one in the desktop app is enough). Plain web search rarely shows them. If you have neither, do not fill the gap with general knowledge: tell the owner in one line to open this in the Claude desktop app or to connect vidIQ (free plan), and park the idea as the router says.
+**Research needs a way to see real videos with date and views**: a tool such as vidIQ, or a browser (Claude's own one in the desktop app is enough). Plain web search rarely shows them. If you have neither, stop there. No `plan.md`, no list of ideas, no sample script from general knowledge, even if the owner asked for "only a plan": they would take it for research. Tell the owner in one line to open this in the Claude desktop app or to connect vidIQ (free plan), and park the idea as the router says.
 
 **Only a plan** (`Make videos and captions: no`): the router goes as far as script, video plan, date and a check of the plan. If the quality-checker says FIX, let the script-writer repair it, then have it checked again and replace `plan-check.md`. When the owner says "make the video", write `yes` and go on.
 
