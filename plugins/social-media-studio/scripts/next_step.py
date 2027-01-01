@@ -65,7 +65,7 @@ def decide(rows, channel, now):
     day = lambda r: slot(r) or (when(r.get("date")) and when(r.get("date")) + D.timedelta(days=1))      # a date without a time counts until midnight
     missed = [r for r in free if G(r, "status") in ("idea", "script", "made", "fix", "checked", "approved") and day(r) and day(r) < now]
     held = [r for r in rows if r not in free and G(r, "status") == "approved" and G(r, "note")]
-    for note in sorted({r["note"].strip() for r in held}): owner.append((f"waiting, {note}", names([r for r in held if r["note"].strip() == note])))
+    for note in sorted({r["note"].strip() for r in held}): owner.append((f"waiting: {note.rstrip(chr(46))}", names([r for r in held if r["note"].strip() == note])))
     live = [r for r in rows if G(r, "status") == "live"]
     read = max((t for t in (when(r.get("read_at")) for r in live) if t), default=None)
     ahead = {slot(r).date() for r in rows if G(r, "status") == "scheduled" and slot(r) and slot(r) >= now}
