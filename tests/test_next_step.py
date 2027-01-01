@@ -75,12 +75,13 @@ with tempfile.TemporaryDirectory() as t:
     def trends(*rows, diff="d"): (c / "trends.csv").write_text("link,channel,platform,title,posted,read_on,views,usual_views,length_s,first_picture,first_words,reason,why,difference\n" + "".join(f"{link(i)},Ch{i},youtube,T{i},{ago(age)},{ago(0)},{v},{u},20,a,b,{why},because,{diff}\n" for i, age, v, u, why in rows), encoding="utf-8")
     (work / "script.md").write_text("no link"); (work / "research.md").write_text("\n".join(link(i) for i in (1, 2, 3)))
     for bad in ([(1, 5, 90000, 9000, "x"), (2, 5, 90000, 9000, "x")], [(1, 5, 90000, 9000, "x"), (2, 5, 90000, 9000, "x"), (3, 45, 90000, 9000, "x")],                # two channels; one too old
-                [(1, 5, 90000, 9000, "x"), (2, 5, 90000, 9000, "x"), (3, 5, 90000, 60000, "x")], [(1, 5, 90000, 9000, "x"), (2, 5, 90000, 9000, "x"), (3, 5, 90000, 9000, "y")]):      # an ordinary video; no shared reason
+                [(1, 5, 90000, 9000, "x"), (2, 5, 90000, 9000, "x"), (3, 5, 90000, 60000, "x")]):      # an ordinary video
         trends(*bad); assert "NOT SAVED" in run(n, c, "--set", "c001", "script").stderr, bad
     three = [(i, 5, 90000, 9000, "x") for i in (1, 2, 3)]; trends(*three, diff=""); assert "NOT SAVED" in run(n, c, "--set", "c001", "script").stderr      # not compared with ordinary videos
     import trends as T; row = {"link": "https://youtu.be/abcdefghij1", "posted": ago(5), "read_on": ago(0), "views": "90,000", "usual_views": "9000", "length_s": "600", "first_picture": "a", "reason": "x", "why": "y", "difference": "z"}
     assert "long video" in T.fault(row, today) and T.fault(row, today, long=True) is None and T.fault({**row, "length_s": "40"}, today) is None and "first picture" in T.fault({**row, "length_s": "40", "first_picture": "not seen"}, today)
-    trends(*three); assert "Built on" in run(n, c, "--set", "c001", "script").stderr
+    trends(*three[:2], (3, 5, 90000, 9000, "y")); assert "GUESS" in run(S / "trends.py", c, "c001").stdout      # trending, but no shared reason
+    trends(*three); assert "PROVEN: c001" in run(S / "trends.py", c, "c001").stdout; assert "Built on" in run(n, c, "--set", "c001", "script").stderr
     (work / "script.md").write_text(f"Built on <https://youtu.be/abcdefghij1?si=q>"); assert "script-writer" in run(n, c).stdout
     assert "VIDEOS: c001\n" in run(n, c, "--set", "c001", "script").stdout
     assert "NOT SAVED" in run(n, c, "--set", "c001", "made").stderr and "NOT SAVED" in run(n, c, "--set", "c001", "checked").stderr

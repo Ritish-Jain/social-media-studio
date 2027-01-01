@@ -17,10 +17,11 @@ Do not choose from memory. Ask the router, which reads the state of every video 
 `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/next_step.py "<channel folder>"`
 
 It prints `NEXT` (the agent), `TASK`, `VIDEOS`, and `OWNER` for anything waiting for a yes. Then:
-1. Show it on the dashboard: `next_step.py "<channel folder>" --work <agent> "one plain sentence in the owner's language"`. Then start that agent with that task for those videos, and the files the agent before it left.
+1. Show it on the dashboard: `next_step.py "<channel folder>" --work <agent> "one plain sentence in the owner's language"`. Do this also when you do the job yourself, and again at each new stage (script done, voice, drawing, building), or the page shows old news. Then start that agent with that task for those videos, and the files the agent before it left.
 2. Wait for its report, then check the result yourself: open the file, read the row.
 3. Save the status with the same script; it answers with the next agent: `next_step.py "<channel folder>" --set c001 made`. Add a platform name for one platform only, and `"note=..."` for a reason. New ideas: `--add "Title" "Topic" "reel"`, with `date=YYYY-MM-DD` when it must go out on that day. Do not edit or read `tracker.csv` whole by hand.
    `NOT SAVED` means the work behind a status is missing. Get it done by the agent it belongs to. Never write the file yourself to get past it.
+   After POST or `checked`, change nothing more in the video or plan. Small wishes wait for the next one. If something really has to change, set it back to `fix`, so that it is checked again.
 4. Repeat until it says `nobody`, or only the owner can move things on.
 
 Each agent works from what the one before it left in `6-working-files/<id>/`:

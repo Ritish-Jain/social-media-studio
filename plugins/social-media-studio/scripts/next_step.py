@@ -123,7 +123,7 @@ def decide(rows, channel, now, unproven=(), reviewed=()):
         ("quality-checker", "check the plan (script.md against research.md), save its report as plan-check.md, then run the router again", [r for r in script if r["id"].strip() not in reviewed] if plans else []),
         ("video-producer", "make the video from script.md, then made", [] if plans else script),
         ("script-writer", "write the script from research.md (a series: series-plan.md), then script", idea),
-        ("trend-scout", "these ideas have no proof yet: find videos that are trending now, fill trends.csv and research.md until trends.py says PROVEN. If that is impossible: --set <id> idea wait_until=<tomorrow> \"note=<what is missing>\"", open_idea),
+        ("trend-scout", "these ideas have no proof yet: find videos that are trending now, fill trends.csv and research.md until trends.py says PROVEN or TRENDING. If that is impossible: --set <id> idea wait_until=<tomorrow> \"note=<what is missing>\"", open_idea),
     ):
         if rs: return agent, task, names(rs), owner
     if live and (read is None or now - read >= D.timedelta(hours=20)):

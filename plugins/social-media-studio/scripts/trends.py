@@ -47,7 +47,7 @@ def fault(r, today, long=False):
     if not long and "/shorts/" not in r["link"] and "/reel" not in r["link"] and not 0 < num(r.get("length_s")) <= REEL: return "a long video, or its length is missing: a reel is proven by reels"
     if (r.get("first_picture") or "").strip().lower() in ("", "not seen"): return "nobody looked at its first picture or cover"
     if not (r.get("reason") or "").strip() or not (r.get("why") or "").strip(): return "no reason written"
-    if not (r.get("difference") or "").strip(): return "not compared with the channel's ordinary videos"
+    if (r.get("difference") or "").strip().lower()[:3] in ("", "not", "unk"): return "not compared with the channel's ordinary videos"
 
 def load(root):
     f = Path(root) / "trends.csv"
@@ -61,16 +61,27 @@ def good(root, today, long=False):
         else: out[key(r["link"])] = r
     return list(out.values())
 
-def problem(root, vid, today, long=False):
-    """What is missing before this idea may become a script, or nothing."""
+def reasons(root, vid, today, long=False):
+    """The reasons behind the trending videos that research.md links: {reason: channels}. None without the file."""
     f = Path(root) / "6-working-files" / vid / "research.md"
-    if not f.is_file(): return f"6-working-files/{vid}/research.md is missing"
+    if not f.is_file(): return None
     text = f.read_text(encoding="utf-8", errors="replace"); named = {key(x) for x in re.findall(r"https?://[^\s)>\]|]+", text)}
     by = {}
     for r in good(root, today, long):
         if key(r["link"]) in named: by.setdefault(r["reason"].strip().lower(), set()).add((r.get("channel") or "").strip().lower())
-    if max(map(len, by.values()), default=0) < MIN_CHANNELS:
-        return f"research.md must link videos from {MIN_CHANNELS} channels that count in trends.csv and share one reason (now: {', '.join(f'{k} {len(v)}' for k, v in by.items()) or 'none'})"
+    return by
+
+def problem(root, vid, today, long=False):
+    """What is missing before this idea may become a script, or nothing."""
+    by = reasons(root, vid, today, long)
+    if by is None: return f"6-working-files/{vid}/research.md is missing"
+    n = len(set().union(*by.values())) if by else 0
+    if n < MIN_CHANNELS: return f"research.md must link videos that are trending now from {MIN_CHANNELS} channels (rows in trends.csv that count; now {n})"
+
+def strength(root, vid, today, long=False):
+    """Is the reason itself proven (3 channels share it), or still a guess?"""
+    by = reasons(root, vid, today, long) or {}; best = max(by, key=lambda k: len(by[k]), default="")
+    return (best, len(by[best]) >= MIN_CHANNELS) if best else ("", False)
 
 def exists(link):
     """Ask YouTube's public oEmbed service whether the video is real. None = could not ask."""
@@ -87,7 +98,9 @@ def main():
     root = Path(sys.argv[1]).expanduser(); c = root / "channel.md"; today = clock(c.read_text(encoding="utf-8") if c.is_file() else "").date()
     if len(sys.argv) == 3:
         t = root / "tracker.csv"; rows = list(csv.DictReader(t.open(encoding="utf-8-sig", newline=""))) if t.is_file() else []
-        p = problem(root, sys.argv[2], today, any(r.get("id") == sys.argv[2] and (r.get("format") or "").lower() == "long" for r in rows)); print(f"NOT PROVEN: {p}" if p else f"PROVEN: {sys.argv[2]} rests on videos that are trending now"); sys.exit(1 if p else 0)
+        lg = any(r.get("id") == sys.argv[2] and (r.get("format") or "").lower() == "long" for r in rows); p = problem(root, sys.argv[2], today, lg); why, sure = strength(root, sys.argv[2], today, lg)
+        print(f"NOT PROVEN: {p}" if p else f"PROVEN: {sys.argv[2]} rests on videos that are trending now, and {MIN_CHANNELS} channels share the reason '{why}'" if sure
+              else f"TRENDING: {sys.argv[2]} rests on videos that are trending now, but why they work is a GUESS: no reason is shared by {MIN_CHANNELS} channels. Say so in research.md and script.md"); sys.exit(1 if p else 0)
     rows = load(root); by = {}
     if not rows: sys.exit("trends.csv is empty")
     for r in rows:

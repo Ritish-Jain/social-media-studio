@@ -60,15 +60,17 @@ def build(root, rows, channel, now, decision):
     headline = said or (DOING.get(agent, "Everything is done for now") if busy else "Waiting for you" if owner else "Everything is done for now")
 
     asks = "".join(f'<li><b>{h(", ".join(title.get(i, i) for i in who_))}</b><span>{h(why[0].upper() + why[1:])}.</span></li>' for why, who_ in owner)
-    need = f'<section class="need" aria-labelledby="n"><h2 id="n">Needs you</h2><ul>{asks}</ul><p>Answer in your Claude chat, for example: <q>yes, post it</q>.</p></section>' if owner else ""
+    need = f'<section class="need" aria-labelledby="n"><h2 id="n">Needs you</h2><ul>{asks}</ul><p>Answer in your Claude chat, for example: <q>{"make the video" if any("plan is ready" in w for w, _ in owner) else "go on" if all(w.startswith("waiting") for w, _ in owner) else "yes, post it"}</q>.</p></section>' if owner else ""
 
+    today = now.date()
     def papers(i):
         out = ""
         for f, words in (("research.md", "Why this idea"), ("script.md", "Script and video plan"), ("plan-check.md", "Check of the plan"), ("check.md", "Check of the video")):
             p = root / "6-working-files" / i / f
             if p.is_file(): out += f'<details id="{h(i)}-{f[:-3]}"><summary>{words}</summary><pre>{h(p.read_text(encoding="utf-8", errors="replace")[:12000])}</pre></details>'
+            if p.is_file() and f == "research.md" and trends.reasons(root, i, today): out += f'<p class="note">{"Reason proven by 3 channels" if trends.strength(root, i, today)[1] else "Trending now. Why it works is still a guess"}</p>'
         return out
-    today = now.date(); hot = sorted(trends.good(root, today, any((r.get("format") or "").lower() == "long" for r in rows)), key=lambda r: -trends.num(r["views"]) / trends.num(r["usual_views"])); seen = len(trends.load(root))
+    hot = sorted(trends.good(root, today, any((r.get("format") or "").lower() == "long" for r in rows)), key=lambda r: -trends.num(r["views"]) / trends.num(r["usual_views"])); seen = len(trends.load(root))
     shared = {}
     for r in hot: shared.setdefault(r["reason"].strip().lower(), set()).add(r["channel"].strip().lower())
     trend = "".join(f'<li><a href="{h(r["link"])}" target="_blank" rel="noopener noreferrer">{h(r["title"] or r["link"])}</a><small>{h(r["channel"])}, {trends.num(r["views"]):,.0f} views, {trends.num(r["views"]) / trends.num(r["usual_views"]):.0f} times its usual, {many((today - trends.day(r["posted"])).days, "day")} old</small>'
@@ -81,7 +83,7 @@ def build(root, rows, channel, now, decision):
         pic = next((p for d in ("1-coming", "2-posted") for p in sorted((root / d).glob(f"{i} *.jpg"))), None)
         img = f'<span class="pic"><img src="{quote(str(pic.relative_to(root)))}" alt="" loading="lazy" onerror="this.parentNode.remove()"></span>' if pic else ""
         note = f'<p class="note">{h(G(r, "note"))}</p>' if G(r, "note") and G(r, "status") in ("fix", "approved") else ""
-        cards.append(f'<li>{img}<div><h3>{h(title[i])}</h3><p>{words}<span class="muted">, step {n} of 6</span></p>'
+        cards.append(f'<li>{img}<div><h3>{h(title[i])}</h3><p>{words}<span class="muted">, step {n} of 6{f", planned for {slot(r):%a} {slot(r).day} {slot(r):%b %H:%M}" if slot(r) else ""}</span></p>'
                      f'<span class="bar" aria-hidden="true">{"<i class=d></i>" * n + "<i></i>" * (6 - n)}</span>{note}{papers(i)}</div></li>')
     board = f'<ul class="cards">{"".join(cards)}</ul>' if cards else '<p class="empty">No videos yet. In your Claude chat say <q>run my channel</q>.</p>'
 
@@ -90,8 +92,8 @@ def build(root, rows, channel, now, decision):
         d = (now + D.timedelta(n)).date(); posts = {}
         for r in rows:
             s = slot(r)
-            if s and s.date() == d and G(r, "status") in ("scheduled", "live", "approved", "posting"): posts.setdefault((s, G(r, "id"), G(r, "status")), []).append(brand(G(r, "platform")))
-        items = "".join(f'<li><time>{s:%H:%M}</time> {h(title[i])}<small>{h(", ".join(p))}{"" if st in ("scheduled", "live") else ", not scheduled yet"}</small></li>' for (s, i, st), p in sorted(posts.items()))
+            if s and s.date() == d and G(r, "status") not in ("stopped", ""): posts.setdefault((s, G(r, "id"), G(r, "status")), []).append(brand(G(r, "platform")))
+        items = "".join(f'<li><time>{s:%H:%M}</time> {h(title[i])}<small>{h(", ".join(p))}{"" if st in ("scheduled", "live") else ", planned, not in the calendar of the platform yet"}</small></li>' for (s, i, st), p in sorted(posts.items()))
         days.append(f'<li{" class=today" if n == 0 else ""}><b>{"Today" if n == 0 else f"{d:%a} {d.day} {d:%b}"}</b>{f"<ul>{items}</ul>" if items else "<span class=muted>Free</span>"}</li>')
 
     live = [r for r in rows if G(r, "status") == "live" and num(r, "views") is not None]; results = ""
@@ -109,8 +111,8 @@ def build(root, rows, channel, now, decision):
 
     log = root / "6-working-files" / "activity.csv"; events = []
     if log.is_file():
-        with log.open(encoding="utf-8", newline="") as f: events = list(csv.reader(f))[-8:][::-1]
-    done = "".join(f'<li><time>{h(e[0][11:16] if e[0][:10] == f"{now:%Y-%m-%d}" else e[0][5:16])}</time><span><b>{h(title.get(e[1], e[1]))}</b> {h(STAGE.get(e[2], (e[2],))[0].lower())}{h(f" on {brand(e[3])}" if len(e) > 3 and e[3] else "")}</span></li>' for e in events if len(e) > 2 and e[2] != "work")
+        with log.open(encoding="utf-8", newline="") as f: events = [e for e in csv.reader(f) if len(e) > 2 and e[2] != "work"]; events = [e for i, e in enumerate(events) if not i or e[1:] != events[i - 1][1:]][-8:][::-1]
+    done = "".join(f'<li><time>{h(e[0][11:16] if e[0][:10] == f"{now:%Y-%m-%d}" else e[0][5:16])}</time><span><b>{h(title.get(e[1], e[1]))}</b> {h(STAGE.get(e[2], (e[2],))[0].lower())}{h(f" on {brand(e[3])}" if len(e) > 3 and e[3] else "")}</span></li>' for e in events)
 
     page = PAGE
     for k, v in {"NAME": h(name), "MODE": "Posts go out by themselves" if auto else "You see each batch before it is posted", "STAMP": D.datetime.now().astimezone().isoformat(timespec="seconds"),

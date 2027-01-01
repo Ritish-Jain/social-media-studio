@@ -1,6 +1,8 @@
 # Social Media Studio
 
-Say **"start my channel"** in any language. You need no experience.
+Install in Claude Code: `/plugin install social-media-studio --marketplace Ritish-Jain/social-media-studio`
+
+Then say **"start my channel"** in any language and give your topic, language and tone. You need no experience.
 
 | Say something like | Skill |
 |---|---|
@@ -22,7 +24,9 @@ You do not choose an agent. A small router reads where every video stands and ca
 
 Use the plugin where agents can run: Claude Code, or the Claude app where it offers agents. In a plain chat the steps still work, done one after another by Claude itself.
 
-Open `dashboard.html` in your channel folder to watch the work.
+Open `dashboard.html` in your channel folder to watch the work: who does what, the trending reels and why they work, every script, the dates.
+
+Ideas rest only on reels that are trending now. That needs a browser (the Claude desktop app has one) or vidIQ. Nothing has to be installed, and nothing is posted before you say yes.
 
 ## What you do yourself, once
 Create your accounts, sign in, accept each site's terms, and, if you want painted pictures or a more natural voice, save one key in a file. A free voice for Hindi, English and Punjabi is built in. Claude never needs your passwords. Costs, connectors and data use are explained on the [project page](https://github.com/Ritish-Jain/social-media-studio).

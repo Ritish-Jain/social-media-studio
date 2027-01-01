@@ -5,7 +5,7 @@ Assume the owner has never run a channel and knows no tools. Use short, plain wo
 
 ## What only the owner does
 1. Sign in, type passwords and codes, verify a phone, accept a site's terms, pay.
-2. Say once, at the start, whether posts go out by themselves. `Schedule or publish: yes` in channel.md covers every normal video on the channel's topic, the first one too. Without it, one yes per batch.
+2. Say whether posts go out by themselves. Nobody asks for it at the start, so nothing is posted until they say it. `Schedule or publish: yes` in channel.md covers every normal video on the channel's topic, the first one too. Without it, one yes per batch.
 
 With a standing yes, do not stop for approval, opinions or choices. Decide, note the decision in learnings.md, and go on. Still stop for: money over the limit, paid promotion, deleting, account settings, a strike or hack, and posts outside the channel's theme or about politics or a real person. Health, money and law: only if the channel is about them, and then only plain facts from an official source that is named, with no advice for one person's case. Suggest that the owner listens to the first voice, but do not wait for it.
 
@@ -24,7 +24,7 @@ Finished video, caption and cover share one name: `c012 - Who rang the bell.mp4 
 Words cost the owner's usage, and every later agent reads them again. So reports, notes, `research.md`, `check.md` and `learnings.md` are written short:
 - Result first. No greeting, no plan, no recap, no "I will now". Fragments are fine: "Title cut off at 2.0 s. Move down 60 px."
 - Keep every number, name, link, file path, second, and every "not", "never", "only", "except" exactly.
-- Do not repeat what is already in a file: give its path. Report at most 120 words, a research report at most 250. `research.md` at most 250 words per idea.
+- Do not repeat what is already in a file: give its path. Report at most 120 words, a research report at most 250. `research.md` at most 350 words per idea.
 - No text between tool calls unless something is wrong.
 
 Full, normal sentences stay in everything people read: spoken lines, captions, titles, replies, messages and questions to the owner, and any warning where a short form could be read two ways.

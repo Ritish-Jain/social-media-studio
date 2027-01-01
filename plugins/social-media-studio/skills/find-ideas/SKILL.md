@@ -8,7 +8,7 @@ description: >
 
 # Find ideas that people already want
 
-Read `${CLAUDE_PLUGIN_ROOT}/references/ground-rules.md` and `what-works.md` beside it. Use the trend-scout agent when agents are available, or follow its steps. An idea is only called trending when `trends.py` says PROVEN.
+Read `${CLAUDE_PLUGIN_ROOT}/references/ground-rules.md` and `what-works.md` beside it. Use the trend-scout agent when agents are available, or follow its steps. An idea is only called trending when `trends.py` says PROVEN or TRENDING; with TRENDING, tell the owner that the reason is a guess.
 
 ## Where to look
 1. **The channel itself**: comments, and the posts with the most saves and shares. A winner deserves a second part or a sibling on the same feeling.
